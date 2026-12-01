@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repo": "italia-corpus",
   "source_repo": "dataciviclab/italia-corpus",
-  "updated_at": "2026-11-26",
+  "updated_at": "2026-11-30",
   "gcs": {
     "clean": "year",
     "prefix": "italia-corpus/"
@@ -25,7 +25,7 @@
         "end": 2026
       },
       "partitions": {
-        "2026": 20812
+        "2026": 20815
       },
       "columns": [
         {
@@ -114,7 +114,7 @@
         "akn_act_meta__mart_modifiche_anno"
       ],
       "last_run": {
-        "at": "2026-11-26T13:55:49.221003+00:00",
+        "at": "2026-11-30T14:46:26.494074+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -136,7 +136,7 @@
         "end": 2026
       },
       "partitions": {
-        "2026": 384951
+        "2026": 385063
       },
       "columns": [
         {
@@ -195,7 +195,7 @@
         "akn_relations__mart_modifiche_tipizzate"
       ],
       "last_run": {
-        "at": "2026-11-26T13:55:49.909082+00:00",
+        "at": "2026-11-30T14:46:27.115245+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -308,7 +308,7 @@
         "atti_api__mart_atti_api_materia"
       ],
       "last_run": {
-        "at": "2026-11-26T13:55:52.024760+00:00",
+        "at": "2026-11-30T14:46:28.988432+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -331,7 +331,7 @@
         "end": 2026
       },
       "partitions": {
-        "2026": 205133
+        "2026": 205136
       },
       "columns": [
         {
@@ -441,7 +441,7 @@
         "atti_index__mart_catalogo_copertura"
       ],
       "last_run": {
-        "at": "2026-11-26T13:55:52.592861+00:00",
+        "at": "2026-11-30T14:46:29.504457+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -584,7 +584,7 @@
         "direttive_ue__mart_direttive_per_anno"
       ],
       "last_run": {
-        "at": "2026-11-26T13:55:54.154153+00:00",
+        "at": "2026-11-30T14:46:30.889012+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -606,7 +606,7 @@
         "end": 2026
       },
       "partitions": {
-        "2026": 22412
+        "2026": 22415
       },
       "columns": [
         {
@@ -827,7 +827,7 @@
         "normativa__mart_candidati_sunsetting"
       ],
       "last_run": {
-        "at": "2026-11-26T13:55:54.780261+00:00",
+        "at": "2026-11-30T14:46:31.446363+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -849,7 +849,7 @@
         "end": 2026
       },
       "partitions": {
-        "2026": 400822
+        "2026": 400951
       },
       "columns": [
         {
@@ -998,7 +998,7 @@
         "riferimenti__mart_frontiera_epoca"
       ],
       "last_run": {
-        "at": "2026-11-26T13:55:55.596724+00:00",
+        "at": "2026-11-30T14:46:32.276996+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -1020,7 +1020,7 @@
         "end": 2026
       },
       "partitions": {
-        "2026": 22412
+        "2026": 22415
       },
       "columns": [
         {
@@ -1043,7 +1043,7 @@
         "testi__mart_testi_per_anno"
       ],
       "last_run": {
-        "at": "2026-11-26T13:55:58.310821+00:00",
+        "at": "2026-11-30T14:46:34.671363+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
