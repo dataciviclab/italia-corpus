@@ -3,7 +3,7 @@ schema_version: 1
 
 dataset:
   name: "atti_api"
-  source_id: "italia_corpus"
+  source_id: "normattiva"
   description: >
     Atti fetchati singolarmente via Normattiva API (`dettaglio-atto-urn`):
     leggi ordinarie fuori dalle collezioni ZIP, con vigenza reale. Contratto

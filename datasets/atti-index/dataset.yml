@@ -3,7 +3,7 @@ schema_version: 1
 
 dataset:
   name: "atti_index"
-  source_id: "italia_corpus"
+  source_id: "normattiva"
   description: >
     Catalogo ufficiale Normattiva (una riga per atto, ~205k): identità
     (codice_redazionale + data GU), stato dalla classe ufficiale

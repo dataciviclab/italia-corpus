@@ -3,7 +3,7 @@ schema_version: 1
 
 dataset:
   name: "testi"
-  source_id: "italia_corpus"
+  source_id: "normattiva"
   description: >
     Testo del corpus normativa, una riga per espressione (`filename`).
     Document-level: è il body dei markdown già in `collezioni/` (zero fetch),
