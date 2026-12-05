@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repo": "italia-corpus",
   "source_repo": "dataciviclab/italia-corpus",
-  "updated_at": "2026-11-30",
+  "updated_at": "2026-12-05",
   "gcs": {
     "clean": "year",
     "prefix": "italia-corpus/"
@@ -114,7 +114,7 @@
         "akn_act_meta__mart_modifiche_anno"
       ],
       "last_run": {
-        "at": "2026-11-30T14:46:26.494074+00:00",
+        "at": "2026-12-05T11:21:07.237126+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -195,7 +195,7 @@
         "akn_relations__mart_modifiche_tipizzate"
       ],
       "last_run": {
-        "at": "2026-11-30T14:46:27.115245+00:00",
+        "at": "2026-12-05T11:21:07.845083+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -308,7 +308,7 @@
         "atti_api__mart_atti_api_materia"
       ],
       "last_run": {
-        "at": "2026-11-30T14:46:28.988432+00:00",
+        "at": "2026-12-05T11:21:09.632826+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -441,7 +441,7 @@
         "atti_index__mart_catalogo_copertura"
       ],
       "last_run": {
-        "at": "2026-11-30T14:46:29.504457+00:00",
+        "at": "2026-12-05T11:21:10.117111+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -584,7 +584,7 @@
         "direttive_ue__mart_direttive_per_anno"
       ],
       "last_run": {
-        "at": "2026-11-30T14:46:30.889012+00:00",
+        "at": "2026-12-05T11:21:11.441163+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -827,7 +827,7 @@
         "normativa__mart_candidati_sunsetting"
       ],
       "last_run": {
-        "at": "2026-11-30T14:46:31.446363+00:00",
+        "at": "2026-12-05T11:21:11.984634+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -998,7 +998,7 @@
         "riferimenti__mart_frontiera_epoca"
       ],
       "last_run": {
-        "at": "2026-11-30T14:46:32.276996+00:00",
+        "at": "2026-12-05T11:21:12.674519+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -1043,7 +1043,7 @@
         "testi__mart_testi_per_anno"
       ],
       "last_run": {
-        "at": "2026-11-30T14:46:34.671363+00:00",
+        "at": "2026-12-05T11:21:15.077566+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
