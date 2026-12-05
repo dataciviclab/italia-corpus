@@ -3,7 +3,7 @@ schema_version: 1
 
 dataset:
   name: "akn_act_meta"
-  source_id: "italia_corpus"
+  source_id: "normattiva"
   description: "Metadati AKN per atto (EIV, ELI, mod counts, workflow). Una riga per atto con XML AKN processato. PK = fonte_file."
   tags: [normativa, akn, metadati, eiv]
   category: normativa

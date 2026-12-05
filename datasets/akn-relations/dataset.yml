@@ -3,7 +3,7 @@ schema_version: 1
 
 dataset:
   name: "akn_relations"
-  source_id: "italia_corpus"
+  source_id: "normattiva"
   description: "Relazioni AKN tipizzate dal corpus Normattiva (citation, insertion, repeal, substitution, eventRef, passiveRef). Una riga per relazione estratta dall'XML."
   tags: [normativa, akn, grafo, relazioni]
   category: normativa

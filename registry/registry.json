@@ -12,7 +12,7 @@
       "slug": "akn_act_meta",
       "name": "Akn Act Meta",
       "description": "Metadati AKN per atto (EIV, ELI, mod counts, workflow). Una riga per atto con XML AKN processato. PK = fonte_file.",
-      "source_id": "italia_corpus",
+      "source_id": "normattiva",
       "tags": [
         "normativa",
         "akn",
@@ -123,7 +123,7 @@
       "slug": "akn_relations",
       "name": "Akn Relations",
       "description": "Relazioni AKN tipizzate dal corpus Normattiva (citation, insertion, repeal, substitution, eventRef, passiveRef). Una riga per relazione estratta dall'XML.",
-      "source_id": "italia_corpus",
+      "source_id": "normattiva",
       "tags": [
         "normativa",
         "akn",
@@ -204,7 +204,7 @@
       "slug": "atti_api",
       "name": "Atti Api",
       "description": "Atti fetchati singolarmente via Normattiva API (`dettaglio-atto-urn`): leggi ordinarie fuori dalle collezioni ZIP, con vigenza reale. Contratto atto-level: metadati + vigenza + materia. Il testo NON fa parte del contratto (l'endpoint restituisce un solo articolo e resta nel raw): il dataset testi sarà `articoli`. Alimenta i nodi `atti_api` di legal-graph.\n",
-      "source_id": "italia_corpus",
+      "source_id": "normattiva",
       "tags": [
         "normativa",
         "atti",
@@ -317,7 +317,7 @@
       "slug": "atti_index",
       "name": "Atti Index",
       "description": "Catalogo ufficiale Normattiva (una riga per atto, ~205k): identità (codice_redazionale + data GU), stato dalla classe ufficiale (3 = lista abrogati), appartenenza al corpus (in_corpus) e URN quando determinabile. Serve a dire quanto manca e ad agganciare le citazioni a un'identità. Metadati, nessun testo.\n",
-      "source_id": "italia_corpus",
+      "source_id": "normattiva",
       "tags": [
         "normativa",
         "catalogo",
@@ -450,7 +450,7 @@
       "slug": "direttive_ue",
       "name": "Direttive Ue",
       "description": "Direttive UE citate dalle leggi italiane, con identità CELEX e metadati minimi da CELLAR (titolo, data, scadenza di recepimento) e misure nazionali italiane per il ritardo di recepimento. Una riga per direttiva (CELEX); le due grafie URN di Normattiva collassano su `urn_varianti`. Nessun testo: il link resta su EUR-Lex.\n",
-      "source_id": "italia_corpus",
+      "source_id": "cellar",
       "tags": [
         "ue",
         "direttive",
@@ -593,7 +593,7 @@
       "slug": "normativa",
       "name": "Normativa",
       "description": "Corpus normativa Italia (Normattiva → AKN/MD): una riga per file atto del corpus. PK tecnico = filename (univoco). urn può ripetersi (ORIGINALE + VIGENZA). Include qualità grafo, materia tematica, sunsetting e metadati AKN (EIV).",
-      "source_id": "italia_corpus",
+      "source_id": "normattiva",
       "tags": [
         "normativa",
         "corpus",
@@ -836,7 +836,7 @@
       "slug": "riferimenti",
       "name": "Riferimenti",
       "description": "Grafo riferimenti del corpus normativa: archi fonte→bersaglio da regex markdown e citazioni AKN. PK = fonte_source_path + bersaglio_source_path + origine. Le colonne *_filename restano nel formato engine per legal-graph.",
-      "source_id": "italia_corpus",
+      "source_id": "normattiva",
       "tags": [
         "normativa",
         "grafo",
@@ -1007,7 +1007,7 @@
       "slug": "testi",
       "name": "Testi",
       "description": "Testo del corpus normativa, una riga per espressione (`filename`). Document-level: è il body dei markdown già in `collezioni/` (zero fetch), non il testo strutturato per articolo/comma (quello sarà `articoli`, dal XML AKN). Serve alla ricerca full-text dei consumer (`legal_search` cerca oggi solo nei titoli) e a `legal_text` senza GitHub raw.\n",
-      "source_id": "italia_corpus",
+      "source_id": "normattiva",
       "tags": [
         "normativa",
         "testi",

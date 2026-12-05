@@ -3,7 +3,7 @@ schema_version: 1
 
 dataset:
   name: "direttive_ue"
-  source_id: "italia_corpus"
+  source_id: "cellar"
   description: >
     Direttive UE citate dalle leggi italiane, con identità CELEX e metadati
     minimi da CELLAR (titolo, data, scadenza di recepimento) e misure
