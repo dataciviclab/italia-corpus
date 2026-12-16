@@ -101,8 +101,14 @@ def test_mart_lg_relazioni_provenienza_e_union(tmp_path):
         """CREATE VIEW clean_input AS SELECT * FROM (VALUES
             ('urn:a', 'urn:b', '', '', 'citation', 'akn', 1, 2020, 2020, 2010, 'nir',
              'in_corpus', 'ha disposto (con l''art. 1) l''abrogazione', '', false),
+            ('urn:a', 'urn:e', '', '', 'abroga', 'regex', 1, 2020, 2020, 2010, 'nir',
+             'in_corpus', 'ha disposto (con l''art. 2) l''abrogazione', '', false),
             ('urn:a', '', 'costituzione:art:3', '', 'cita_costituzione', 'costituzione', 1,
-             2020, 2020, NULL, '', '', 'ricevuto il testo', '', false)
+             2020, 2020, NULL, '', '', 'ricevuto il testo', '', false),
+            ('urn:a', 'urn:f', '', '', 'citation', 'regex', 1, 2020, 2020, 2010, 'nir',
+             'in_corpus', 'corredata delle relative note, ai sensi dell''art. 10', '', false),
+            ('urn:a', 'urn:g', '', '', 'citation', 'regex', 1, 2020, 2020, 2010, 'nir',
+             'in_corpus', 'Note all''art. 1: si riporta il testo', '', false)
         ) t(fonte_urn, bersaglio_urn, bersaglio_id, bersaglio_celex, rel_type, origine,
             peso, fonte_anno, fonte_anno_espressione, bersaglio_anno, dominio_bersaglio,
             esito, contesto, articolo, clausola_lettura)"""
@@ -121,6 +127,18 @@ def test_mart_lg_relazioni_provenienza_e_union(tmp_path):
     assert by_rel.loc["cita_costituzione", "target_id"] == "costituzione:art:3"
     assert by_rel.loc["cita_costituzione", "bersaglio_id"] == "costituzione:art:3"
     assert bool(by_rel.loc["sostituisce", "in_nota"]) is True
+    # aggiornamento vale solo per le citation: abroga/cita_costituzione restano tali
+    abroga = out[out["rel_type"] == "abroga"]
+    assert len(abroga) == 1
+    assert abroga.iloc[0]["contesto"].startswith("ha disposto")
+    # in_nota non scatta su «relative note» ordinarie, ma sul marcatore di nota
+    ordinary = out[out["contesto"].str.contains("relative note")]
+    assert len(ordinary) == 1 and not bool(ordinary.iloc[0]["in_nota"])
+    note = out[out["contesto"].str.contains("Note all'art")]
+    assert len(note) >= 1 and bool(note["in_nota"].all()) is True
+    # le relazioni AKN tipizzate espongono origine canonica 'akn'
+    akn_typed = out[out["rel_type"].isin(["modifica", "sostituisce"])]
+    assert set(akn_typed["origine"]) == {"akn"}
 
 
 def test_mart_lg_catalogo_e_direttive(tmp_path):
@@ -152,3 +170,28 @@ def test_mart_lg_catalogo_e_direttive(tmp_path):
     assert len(out) == 1
     assert out.iloc[0]["celex"] == "31989L0391"
     assert out.iloc[0]["stato"] == "vigente"
+
+def test_mart_lg_catalogo_dedup_urn_regola_documentata():
+    con = duckdb.connect()
+    con.execute(
+        """CREATE VIEW clean_input AS SELECT * FROM (VALUES
+            ('26G00010', DATE '1901-01-01', '3', 'abrogato', 'LEGGE', 1901, '10',
+             'Titolo vecchio', 'Descrizione vecchia', false, 'urn:dup', 'fiscale'),
+            ('26G00011', DATE '1902-01-01', '1', 'vigente', 'LEGGE', 1902, '11',
+             'Titolo recente', 'Descrizione recente', false, 'urn:dup', 'fiscale'),
+            ('26G00020', DATE '1900-01-01', '1', 'vigente', 'LEGGE', 1900, '20',
+             'Titolo B', 'Descrizione B', false, 'urn:tie', 'lavoro'),
+            ('26G00021', DATE '1900-01-01', '1', 'vigente', 'LEGGE', 1900, '21',
+             'Titolo A', 'Descrizione A', false, 'urn:tie', 'lavoro')
+        ) t(codice_redazionale, data_gu, classe, stato, denominazione, anno, numero,
+            titolo, descrizione, in_corpus, urn, materia)"""
+    )
+    out = con.execute(_sql("datasets/atti-index/sql/mart_lg_catalogo.sql")).fetchdf()
+    by_urn = out.set_index("urn")
+    assert set(out["urn"]) == {"urn:dup", "urn:tie"}
+    # data più recente vince; a parità di data vince il codice_redazionale minore
+    assert by_urn.loc["urn:dup", "titolo"] == "Titolo recente"
+    assert by_urn.loc["urn:dup", "stato"] == "vigente"
+    assert by_urn.loc["urn:tie", "codice_redazionale"] == "26G00020"
+    assert by_urn.loc["urn:tie", "titolo"] == "Titolo B"
+

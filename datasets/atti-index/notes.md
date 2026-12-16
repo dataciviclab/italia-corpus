@@ -37,4 +37,9 @@
   del catalogo.
 - `mart_lg_catalogo` espone solo gli atti con `urn` e `NOT in_corpus`, con
   `stato` derivato da `classe` (1/2 → vigente, altrimenti abrogato).
+- Il catalogo contiene URN ripetuti (341 gruppi nello snapshot locale): il
+  mart tiene una riga per URN e sceglie in modo deterministico la pubblicazione
+  più recente (`data_gu DESC`), poi `codice_redazionale`, titolo/descrizione,
+  anno, numero, classe, materia. Anche i conflitti di `classe` (quindi di
+  `stato`) seguono questa regola.
 - Un URN nel catalogo non implica testo nel corpus: la copertura è parziale.

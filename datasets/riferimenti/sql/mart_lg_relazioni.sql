@@ -4,11 +4,13 @@
 -- delega) e le relazioni AKN tipizzate non già presenti (`insertion` →
 -- modifica, `substitution` → sostituisce, split/join/renumbering), con
 -- provenienza esplicita:
---   * `rel_type` canonico; le righe di aggiornamento diventano `aggiornamento`,
---     non più citation (#158);
+--   * `rel_type` canonico; le sole `citation` di aggiornamento diventano
+--     `aggiornamento` (#158), mentre `abroga`/`cita_costituzione`/`delega`
+--     restano tali;
 --   * `rel_type_fonte` (tipo AKN originale quando noto, altrimenti '');
 --   * `in_nota` = citazione/testo in nota redazionale GU (`contesto` con
---     marche Note/Nota/Avvertenza o «Si riporta…»): #115;
+--     marcatori Note alle premesse / Note all'art / Nota al titolo / Note = /
+--     «Si riporta…» / «Si vedano le note» / Avvertenza): #115;
 --   * `contesto` sempre esplicito: se assente per una riga AKN vale
 --     `akn:ref:snippet-missing`, non stringa vuota (#109);
 --   * `locator` (frammento grezzo) e `articolo` separati dal pair (#171).
@@ -21,7 +23,8 @@ WITH rif AS (
         COALESCE(NULLIF(c.bersaglio_celex, ''), '') AS bersaglio_celex,
         c.rel_type AS rel_type_originale,
         CASE
-            WHEN regexp_matches(
+            WHEN c.rel_type = 'citation'
+             AND regexp_matches(
                 lower(COALESCE(c.contesto, '')),
                 '(ha\s+disposto|convertito\s+con\s+modificazioni|(^|\s)aggiornamento\b)'
             ) THEN 'aggiornamento'
@@ -51,7 +54,7 @@ WITH rif AS (
         CASE
             WHEN regexp_matches(
                 lower(COALESCE(c.contesto, '')),
-                '(^|\s)(note|nota|avvertenza)\b|si riporta|si vedano le note'
+                '(note\s+alle\s+premesse|note\s+all[''’]art|nota\s+al\s+titolo|note\s*=|si\s+riporta|si\s+vedano\s+le\s+note|\bavvertenz[ae]\b)'
             ) THEN TRUE
             ELSE FALSE
         END AS in_nota
@@ -76,7 +79,9 @@ akn AS (
             ELSE a.rel_type
         END AS rel_type,
         a.rel_type AS rel_type_fonte,
-        a.origin AS origine,
+        -- Normalizza il canale AKN: l'origin grezzo (activeModification, ...)
+        -- non è un'origine del contratto LG; il tipo AKN resta in rel_type_fonte.
+        'akn' AS origine,
         1::BIGINT AS peso,
         NULL::INTEGER AS fonte_anno,
         NULL::INTEGER AS fonte_anno_espressione,
@@ -91,7 +96,7 @@ akn AS (
         CASE
             WHEN regexp_matches(
                 lower(COALESCE(a.contesto, '')),
-                '(^|\s)(note|nota|avvertenza)\b|si riporta|si vedano le note'
+                '(note\s+alle\s+premesse|note\s+all[''’]art|nota\s+al\s+titolo|note\s*=|si\s+riporta|si\s+vedano\s+le\s+note|\bavvertenz[ae]\b)'
             ) THEN TRUE
             ELSE FALSE
         END AS in_nota

@@ -14,7 +14,7 @@
 - Mart: 8 tabelle — `mart_riferimenti_urn` (288.881), `mart_debt_legale` (4),
   `mart_citazioni_per_origine` (2), `mart_top_bersagli` (200),
   `mart_citazioni_costituzionali` (10.060), `mart_frontiera` (6),
-  `mart_frontiera_epoca` (61), `mart_lg_relazioni` (402.579).
+  `mart_frontiera_epoca` (61), `mart_lg_relazioni` (402.595).
 
 ## Grano e chiave
 
@@ -38,8 +38,12 @@
 - Null nel clean: `bersaglio_celex` 376.666, `bersaglio_id` 390.810,
   `bersaglio_stato` 198.189, `fonte_materia`/`bersaglio_materia` 400.870,
   `dominio_bersaglio` 10.060, `articolo` 399.349, `clausola_lettura` 71.027.
-- `rel_type`: `citation`, `abroga`, `cita_costituzione`, `delega`; `origine`:
-  `regex`, `akn`, `costituzione`.
+- Clean `rel_type`: `citation`, `abroga`, `cita_costituzione`, `delega`;
+  `origine`: `regex`, `akn`, `costituzione`, `preambolo` (le deleghe da
+  preambolo). Nel mart `mart_lg_relazioni` compaiono anche `aggiornamento`
+  (solo per `citation`), `modifica`, `sostituisce`, `split`, `join`,
+  `renumbering`; le relazioni AKN tipizzate hanno `origine='akn'` e il tipo AKN
+  originale in `rel_type_fonte` (`insertion`, `substitution`, ...).
 - `bersaglio_urn` vuota (stringa) per link non risolti e per bersagli non-atto
   (es. articolo costituzionale con `bersaglio_id` = `costituzione:art:N`):
   usare `NULLIF(bersaglio_urn, '')`; `risolto` è la verità sulla presenza nel
@@ -55,7 +59,10 @@
   puntare all'atto sbagliato, non sono rinvii verificati.
 - `mart_lg_relazioni` unifica `riferimenti` e `akn_relations`: le righe
   `aggiornamento` non sono più citazioni; `contesto` assente per AKN diventa
-  `akn:ref:snippet-missing`; `in_nota` marca note redazionali GU.
+  `akn:ref:snippet-missing`; `in_nota` marca solo i marcatori di nota
+  redazionale GU (`Note alle premesse`, `Note all'art`, `Nota al titolo`,
+  `Note =`, `Si riporta`, `Si vedano le note`, `Avvertenza`), non il testo
+  ordinario che contiene la parola «note».
 - La guardia temporale dei consumer deve usare `fonte_anno_espressione` (anno
   dell'espressione consolidata), non `fonte_anno` di emanazione.
 - `mart_top_bersagli` limita a 200 righe (soglia >= 20 citazioni); non è
