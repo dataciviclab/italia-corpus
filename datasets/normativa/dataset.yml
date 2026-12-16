@@ -116,7 +116,7 @@ mart:
         not_null: [materia]
         min_rows: 3
       mart_lg_atti:
-        required_columns: [urn, tipo, data, numero, titolo, celex, anno_atto, codice_redazionale, stato, vigenza_fonte, materia, qualita_score, sunsetting_score, eta_anni, anni_senza_citazioni, ingresso_in_vigore, filename, n_citazioni, orfano, akn_n_refs, akn_n_active_mods, akn_n_passive_ref, akn_n_repeal_events, abrogato_da, n_abrogazioni, in_corpus, origine_fonte, vigenza_fine]
+        required_columns: [urn, tipo, data, numero, titolo, celex, collezione, anno_atto, codice_redazionale, stato, vigenza_fonte, materia, lunghezza_caratteri, lunghezza_parole, qualita_score, sunsetting_score, eta_anni, anni_senza_citazioni, ingresso_in_vigore, filename, n_citazioni, orfano, akn_n_refs, akn_n_active_mods, akn_n_passive_ref, akn_n_repeal_events, abrogato_da, n_abrogazioni, in_corpus, origine_fonte, vigenza_fine]
         primary_key: [urn]
         not_null: [urn, origine_fonte, in_corpus]
         min_rows: 10000

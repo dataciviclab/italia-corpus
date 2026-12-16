@@ -67,6 +67,8 @@ def test_mart_lg_atti_union_e_dedup(tmp_path):
             80::BIGINT AS qualita_score, 1::BIGINT AS sunsetting_score,
             5::BIGINT AS eta_anni, 1::BIGINT AS anni_senza_citazioni,
             DATE '2020-01-10' AS ingresso_in_vigore, 'f.md' AS filename,
+            'DL e leggi di conversione' AS collezione,
+            1234::BIGINT AS lunghezza_caratteri, 200::BIGINT AS lunghezza_parole,
             3::BIGINT AS n_citazioni, false AS orfano, 10::BIGINT AS akn_n_refs,
             2::BIGINT AS akn_n_active_mods, 1::BIGINT AS akn_n_passive_ref,
             0::BIGINT AS akn_n_repeal_events, NULL::VARCHAR AS abrogato_da,
@@ -80,6 +82,8 @@ def test_mart_lg_atti_union_e_dedup(tmp_path):
     assert out["urn"].is_unique
     r1 = out.set_index("urn").loc["urn:legge:1"]
     assert r1.origine_fonte == "corpus" and r1.in_corpus
+    assert r1.collezione == "DL e leggi di conversione"
+    assert r1.lunghezza_caratteri == 1234 and r1.lunghezza_parole == 200
     r2 = out.set_index("urn").loc["urn:legge:2"]
     assert r2.origine_fonte == "atti_api" and not r2.in_corpus
     assert str(r2.vigenza_fine)[:10] == "2024-01-01"

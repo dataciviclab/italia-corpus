@@ -1027,6 +1027,17 @@ class TestDelegaPreambolo:
         assert righe[0]["articolo"] == "art_5"
         assert righe[1]["articolo"] is None
 
+    def test_articolo_con_suffisso_bis(self):
+        """L'articolo nel preambolo conserva il suffisso (`19-bis` ≠ `19`)."""
+        riga = (
+            "Visto l'articolo 19-bis della legge 5 marzo 2024, n. 21 "
+            "[legge 5 marzo 2024, n. 21](../Leggi%20contenenti%20deleghe/"
+            "2024-03-12_24G00041_VIGENZA_2025-09-24_V0.md), recante delega."
+        )
+        righe = estrai_deleghe_preambolo(riga)
+        assert len(righe) == 1
+        assert righe[0]["articolo"] == "art_19-bis"
+
     def test_origine_delega_solo_dal_preambolo(self):
         """Un arco `delega` da un'altra origine va bloccato alla fonte."""
         _verifica_origine_delega([{"rel_type": "delega", "origine": "preambolo"}])

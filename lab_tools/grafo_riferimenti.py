@@ -138,7 +138,7 @@ def _load_normativa_lookup() -> dict[str, dict]:
 # articolo: dopo, i link sono citazioni di merito, non basi di delega.
 RE_PREAMBOLO_FINE = re.compile(r"(?m)^#{1,4}\s*Art\.")
 RE_ARTICOLO_PREAMBOLO = re.compile(
-    r"\bart(?:icolo)?\.?\s*(\d+[a-z]?)(?:\s*,\s*comma\s+(\d+))?", re.I
+    r"\bart(?:icolo)?\.?\s*(\d+(?:\s*-\s*[a-z]+)?)(?:\s*,\s*comma\s+(\d+))?", re.I
 )
 RE_URN_LEGGE = re.compile(r"urn:nir:stato:legge:(\d{4}-\d{2}-\d{2});(\d+)")
 # Nel preambolo il link può essere relativo (`../Leggi delega/x.md`) **o**
@@ -196,7 +196,8 @@ def estrai_deleghe_preambolo(pre: str) -> list[dict]:
                     range(len(links)), key=lambda k: abs(links[k].start() - near.start())
                 )
                 if piu_vicino == i:
-                    articolo = f"art_{near.group(1)}"
+                    numero_art = re.sub(r"\s+", "", near.group(1))
+                    articolo = f"art_{numero_art}"
                     if near.group(2):
                         articolo += f"-com{near.group(2)}"
             href = urllib.parse.unquote(link.group(1))

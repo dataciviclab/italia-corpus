@@ -48,5 +48,6 @@
   precedere il corpus ad `atti_api` sullo stesso URN.
 - `akn_*` e `ingresso_in_vigore` sono presenti sul corpus pieno; l'EIV AKN non è
   vigenza live.
-- `mart_lg_atti` include l'intero contratto atto-level (28 colonne, incluso
-  `in_corpus` e `origine_fonte`), non solo le colonne della descrizione.
+- `mart_lg_atti` include l'intero contratto atto-level (31 colonne, incluso
+  `in_corpus`, `origine_fonte` e i metadati `collezione`/`lunghezza_caratteri`/
+  `lunghezza_parole` richiesti da legal-graph per `legal_text` e ricerca).

@@ -15,7 +15,23 @@
 --     `akn:ref:snippet-missing`, non stringa vuota (#109);
 --   * `locator` (frammento grezzo) e `articolo` separati dal pair (#171).
 -- Grado: una riga per (fonte, bersaglio, rel_type, origine, rel_type_fonte).
-WITH rif AS (
+WITH akn_rif AS (
+    -- Locator/articolo delle citation e repeal AKN: il clean `riferimenti`
+    -- non li porta (li conserva `akn_relations`), quindi si agganciano qui
+    -- per non perderli nel contratto (#171). Una riga per
+    -- (fonte_urn, target_urn, rel_type) nello snapshot corrente.
+    SELECT
+        fonte_urn,
+        target_urn,
+        rel_type,
+        MIN(NULLIF(articolo, '')) AS articolo,
+        MIN(NULLIF(locator, '')) AS locator,
+        MIN(NULLIF(detail, '')) AS detail
+    FROM read_parquet('{support.akn_relations.clean}')
+    WHERE rel_type IN ('citation', 'repeal')
+    GROUP BY 1, 2, 3
+),
+rif AS (
     SELECT
         c.fonte_urn,
         COALESCE(NULLIF(c.bersaglio_urn, ''), '') AS bersaglio_urn,
@@ -47,9 +63,9 @@ WITH rif AS (
                 THEN 'akn:ref:snippet-missing'
             ELSE COALESCE(c.contesto, '')
         END AS contesto,
-        COALESCE(c.articolo, '') AS articolo,
-        '' AS locator,
-        '' AS detail,
+        COALESCE(NULLIF(c.articolo, ''), ar.articolo, '') AS articolo,
+        COALESCE(ar.locator, '') AS locator,
+        COALESCE(ar.detail, '') AS detail,
         c.clausola_lettura AS clausola_lettura,
         CASE
             WHEN regexp_matches(
@@ -59,6 +75,11 @@ WITH rif AS (
             ELSE FALSE
         END AS in_nota
     FROM clean_input c
+    LEFT JOIN akn_rif ar
+      ON c.origine = 'akn'
+     AND ar.fonte_urn = c.fonte_urn
+     AND ar.target_urn = c.bersaglio_urn
+     AND ar.rel_type = CASE c.rel_type WHEN 'citation' THEN 'citation' WHEN 'abroga' THEN 'repeal' END
     WHERE NULLIF(c.fonte_urn, '') IS NOT NULL
       AND (
           NULLIF(c.bersaglio_urn, '') IS NOT NULL
