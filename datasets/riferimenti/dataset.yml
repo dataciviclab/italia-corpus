@@ -123,7 +123,7 @@ mart:
         not_null: [origine]
         min_rows: 2
       mart_citazioni_costituzionali:
-        required_columns: [fonte_filename, fonte_anno, fonte_tipo, articolo, peso]
+        required_columns: [fonte_filename, fonte_collezione, fonte_anno, fonte_tipo, articolo, contesto, peso]
         primary_key: [fonte_filename, articolo]
         not_null: [fonte_filename, articolo]
         min_rows: 5000

@@ -13,11 +13,11 @@
 
 ## Struttura
 
-- Clean: 400.870 righe, 27 colonne (partizione 2026; copertura 1874-2026).
-- Mart: 8 tabelle — `mart_riferimenti_urn` (288.881), `mart_debt_legale` (4),
+- Clean: 400.436 righe, 27 colonne (partizione 2026; copertura 1874-2026).
+- Mart: 8 tabelle — `mart_riferimenti_urn` (288.848), `mart_debt_legale` (4),
   `mart_citazioni_per_origine` (2), `mart_top_bersagli` (200),
-  `mart_citazioni_costituzionali` (10.060), `mart_frontiera` (6),
-  `mart_frontiera_epoca` (61), `mart_lg_relazioni` (402.595).
+  `mart_citazioni_costituzionali` (10.076), `mart_frontiera` (6),
+  `mart_frontiera_epoca` (61), `mart_lg_relazioni` (402.538).
 
 ## Grano e chiave
 
@@ -30,7 +30,9 @@
   - `mart_debt_legale` `[fonte_stato, bersaglio_stato, origine]`;
   - `mart_citazioni_per_origine` `[origine]`;
   - `mart_top_bersagli` `[bersaglio_source_path]`;
-  - `mart_citazioni_costituzionali` `[fonte_filename, articolo]`;
+  - `mart_citazioni_costituzionali` `[fonte_filename, articolo]`: espone
+    `fonte_collezione` (prefisso del path) e `contesto` come contratto del
+    compose `citazioni-legislative` di `costituzione-italiana`;
   - `mart_frontiera` `[dominio_bersaglio, esito]`;
   - `mart_frontiera_epoca` `[decennio_bersaglio, esito]`;
   - `mart_lg_relazioni` `[fonte_urn, bersaglio_urn, bersaglio_id,

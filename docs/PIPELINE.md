@@ -151,6 +151,7 @@ Regola unica:
 | `atti_api` | `atti_api` | atto fuori collezione (vigenza, materia) | legal-graph (nodi + `attua_delega`) |
 | `testi` | `testi` | espressione (`filename`, `urn`, testo document-level) | legal-graph (full-text, `legal_text`) |
 | `direttive_ue` | `direttive_ue` | direttiva UE (CELEX, titolo, scadenza, misure ITA, ritardo) | legal-graph (nodi UE, analisi recepimento) |
+| `revisioni_costituzionali` | `revisioni_costituzionali` | legge costituzionale (URN, data, titolo, articoli modificati, tipo) | costituzione-italiana (`revisioni`) |
 
 `riferimenti` espone anche **`mart_riferimenti_urn`** (`fonte_urn`, `bersaglio_urn`,
 `rel_type`, `peso`, `fonte_anno`, `bersaglio_anno`, `contesto`,
@@ -294,6 +295,7 @@ stesso classificatore del corpus: i gap di tassonomia sono tracciati in #81
 | `_citazioni_stage.parquet` | `integra` + `grafo` | **gitignored**: fuso in `riferimenti` (`origine='costituzione'`, `rel_type='cita_costituzione'`, `bersaglio_id='costituzione:art:N'`) |
 | `atti_api.parquet` | `datasets/atti-api` | promosso a contratto (2026-11) |
 | `testi.parquet` | `datasets/testi` | **gitignored** (~98MB), rigenerato dal publish con `python -m lab_tools.extract --testi-only` |
+| `revisioni_costituzionali.parquet` | `datasets/revisioni-costituzionali` | **gitignored**: estratto da `lab_tools.revisioni_costituzionali` (invocato da `extract`, anche `--testi-only`) |
 | `allegati.parquet` | consumer esterni | **indice pubblicato su GCS** (2026-11, #112): i MD (188,8 MB) sono già lì |
 | `collezioni_probe.json` | probe/CI | **committato**: storia dei formati |
 
@@ -412,6 +414,7 @@ Il mart URN-based consumato da legal-graph è `mart_riferimenti_urn` (vedi sopra
 | `riferimenti` | `fonte_source_path + bersaglio_source_path + origine` | `mart_debt_legale`, `mart_citazioni_per_origine`, `mart_top_bersagli` |
 | `akn-act-meta` | `fonte_file` | `mart_eiv_per_decennio`, `mart_modifiche_anno` |
 | `akn-relations` | `edge_id` (md5) | `mart_relazioni_per_tipo`, `mart_modifiche_tipizzate` |
+| `revisioni-costituzionali` | `urn` | `mart_revisioni_costituzionali` |
 
 - Makefile: `make toolkit-check` · `make toolkit-run` · `make verify-smoke`
 - Output: `out/data/{clean,mart}/<dataset>/2026/` (gitignored)

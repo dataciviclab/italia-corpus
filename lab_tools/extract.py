@@ -250,6 +250,18 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     OUTDIR.mkdir(parents=True, exist_ok=True)
+    # Side product: leggi costituzionali → revisioni (con articoli modificati).
+    # Scritto anche in `--testi-only` perché il publish-on-merge lo rigenera
+    # dalle collezioni del checkout senza passare dal build.
+    from lab_tools.revisioni_costituzionali import scrivi_revisioni
+
+    revisioni = scrivi_revisioni(
+        OUTDIR,
+        collezioni=collezioni_legislative(),
+    )
+    if revisioni:
+        print(f"Revisioni costituzionali: {len(revisioni)} leggi")
+
     records: list[dict] = []
     for col_dir in collezioni_legislative():
         nome = col_dir.name
