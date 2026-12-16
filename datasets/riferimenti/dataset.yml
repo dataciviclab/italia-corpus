@@ -12,6 +12,13 @@ dataset:
     start_year: 1874
     end_year: 2026
 
+support:
+  # relazioni AKN tipizzate non presenti in `riferimenti` (insertion/substitution/…)
+  - type: dataset
+    name: akn_relations
+    config: ../akn-relations/dataset.yml
+    years: [2026]
+
 raw:
   output_policy: "overwrite"
   sources:
@@ -34,19 +41,26 @@ clean:
     - bersaglio_source_file
     - fonte_filename
     - fonte_urn
-    - fonte_anno_espressione
+    - fonte_tipo
     - bersaglio_filename
     - bersaglio_urn
     - bersaglio_celex
     - bersaglio_id
-    - rel_type
+    - fonte_anno
+    - fonte_anno_espressione
+    - bersaglio_anno
+    - fonte_stato
+    - bersaglio_stato
+    - fonte_materia
+    - bersaglio_materia
     - peso
     - risolto
     - dominio_bersaglio
     - esito
     - origine
-    - fonte_stato
-    - bersaglio_stato
+    - rel_type
+    - contesto
+    - articolo
     - clausola_lettura
   validate:
     # path-aware: basename-only collasserebbe fonti diverse dello stesso file
@@ -70,6 +84,8 @@ mart:
       sql: "sql/mart_frontiera.sql"
     - name: "mart_frontiera_epoca"
       sql: "sql/mart_frontiera_epoca.sql"
+    - name: "mart_lg_relazioni"
+      sql: "sql/mart_lg_relazioni.sql"
   required_tables:
     - "mart_riferimenti_urn"
     - "mart_debt_legale"
@@ -78,36 +94,51 @@ mart:
     - "mart_citazioni_costituzionali"
     - "mart_frontiera"
     - "mart_frontiera_epoca"
+    - "mart_lg_relazioni"
   validate:
     table_rules:
       mart_riferimenti_urn:
-        required_columns: [fonte_urn, bersaglio_urn, rel_type, peso, esito, bersaglio_celex, fonte_anno_espressione]
+        required_columns: [fonte_urn, bersaglio_urn, rel_type, peso, fonte_anno, fonte_anno_espressione, bersaglio_anno, esito, dominio_bersaglio, bersaglio_celex, contesto, articolo, clausola_lettura, da_regex]
         primary_key: [fonte_urn, bersaglio_urn, rel_type]
+        not_null: [fonte_urn, bersaglio_urn, rel_type]
         min_rows: 50000
       mart_debt_legale:
-        required_columns: [fonte_stato, bersaglio_stato, n_archi]
+        required_columns: [fonte_stato, bersaglio_stato, origine, n_archi, peso_medio, peso_totale, n_fonti, n_bersagli]
         primary_key: [fonte_stato, bersaglio_stato, origine]
+        not_null: [fonte_stato, bersaglio_stato, origine]
         min_rows: 2
       mart_frontiera:
-        required_columns: [dominio_bersaglio, esito, n_archi, n_bersagli]
+        required_columns: [dominio_bersaglio, esito, n_archi, n_bersagli, n_fonti, peso_totale, pct_archi, n_con_celex]
         primary_key: [dominio_bersaglio, esito]
+        not_null: [dominio_bersaglio, esito]
         min_rows: 3
       mart_frontiera_epoca:
-        required_columns: [decennio_bersaglio, esito, n_archi]
+        required_columns: [decennio_bersaglio, esito, n_archi, n_bersagli]
         primary_key: [decennio_bersaglio, esito]
+        not_null: [decennio_bersaglio, esito]
         min_rows: 20
       mart_citazioni_per_origine:
-        required_columns: [origine, n_archi]
+        required_columns: [origine, n_archi, n_fonti, n_bersagli, peso_medio, n_risolti, n_clausole_lettura, n_non_classificabili]
         primary_key: [origine]
+        not_null: [origine]
         min_rows: 2
       mart_citazioni_costituzionali:
         required_columns: [fonte_filename, fonte_anno, fonte_tipo, articolo, peso]
         primary_key: [fonte_filename, articolo]
+        not_null: [fonte_filename, articolo]
         min_rows: 5000
       mart_top_bersagli:
-        required_columns: [bersaglio_source_path, n_citazioni]
+        required_columns: [bersaglio_source_path, bersaglio_source_file, n_citazioni, peso_totale, da_regex, da_akn, n_clausole_lettura, n_non_classificabili, n_citazioni_sostanziali, n_fonti_distinte]
         primary_key: [bersaglio_source_path]
+        not_null: [bersaglio_source_path]
         min_rows: 20
+      mart_lg_relazioni:
+        required_columns: [fonte_urn, bersaglio_urn, bersaglio_id, bersaglio_celex, target_id, rel_type, rel_type_fonte, origine, peso, fonte_anno, fonte_anno_espressione, bersaglio_anno, dominio_bersaglio, esito, contesto, articolo, locator, detail, clausola_lettura, in_nota]
+        primary_key: [fonte_urn, bersaglio_urn, bersaglio_id, bersaglio_celex,
+                      rel_type, rel_type_fonte, origine]
+        not_null: [fonte_urn, bersaglio_urn, bersaglio_id, bersaglio_celex,
+                   rel_type, rel_type_fonte, origine, in_nota]
+        min_rows: 1000
 
 validation:
   fail_on_error: true

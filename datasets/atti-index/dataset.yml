@@ -41,10 +41,19 @@ clean:
     - denominazione
     - anno
     - numero
+    - data_emanazione
+    - numero_gu
+    - titolo
+    - descrizione
     - in_corpus
+    - corpus_urn
+    - corpus_filename
+    - tipo_slug
+    - emittente
     - urn
     - urn_fonte
     - materia
+    - fetched_at
   validate:
     # l'atto è identificato da codice redazionale + data GU: il codice è
     # riciclato (stesso codice per atti diversi in anni diversi)
@@ -56,13 +65,23 @@ mart:
   tables:
     - name: "mart_catalogo_copertura"
       sql: "sql/mart_catalogo_copertura.sql"
+    - name: "mart_lg_catalogo"
+      sql: "sql/mart_lg_catalogo.sql"
   required_tables:
     - "mart_catalogo_copertura"
+    - "mart_lg_catalogo"
   validate:
     table_rules:
       mart_catalogo_copertura:
-        required_columns: [classe, anno, denominazione, n_atti, n_in_corpus]
+        required_columns: [anno, decade, denominazione, classe, n_atti, n_in_corpus, copertura_pct]
+        primary_key: [anno, denominazione, classe]
+        not_null: [anno, denominazione, classe]
         min_rows: 100
+      mart_lg_catalogo:
+        required_columns: [urn, tipo, numero, titolo, anno, codice_redazionale, data_gu, stato, materia]
+        primary_key: [urn]
+        not_null: [urn, tipo, stato]
+        min_rows: 1000
 
 validation:
   fail_on_error: true
