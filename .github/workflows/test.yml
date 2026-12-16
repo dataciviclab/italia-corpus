@@ -13,6 +13,7 @@ jobs:
           sparse-checkout: |
             lab_tools/
             tests/
+            datasets/
       - uses: actions/setup-python@v6.2.0
         with:
           python-version: '3.12'
