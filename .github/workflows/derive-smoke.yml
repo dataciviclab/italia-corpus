@@ -53,10 +53,17 @@ jobs:
           cache: "pip"
       - run: pip install -e ".[dev,pipeline]"
         timeout-minutes: 5
+      # `normativa.parquet` deve corrispondere alle `collezioni/` del branch:
+      # il raw layer può essere indietro di una build (snapshot VIGENZA
+      # rinominati in `collezioni/`), e mescolarlo al checkout corrente fa
+      # fallire `_verifica_invarianti` su bersagli "risolti" via vecchia
+      # identità ma assenti dal file set. Lo deriviamo dai markdown correnti.
+      - name: Normativa raw dalle collezioni del branch
+        run: python -m lab_tools.extract
       # Solo i raw che servono al grafo + arricchisci (~45 MB, gli stessi che
       # prima arrivavano dal checkout sparse di data/derived).
       - name: Raw derivati dal layer GCS
-        run: make fetch-raws RAWS="normativa akn_relations abrogations_raw atti_index"
+        run: make fetch-raws RAWS="akn_relations abrogations_raw atti_index"
       - name: Canonicalizza URN AKN (#142)
         run: python -m lab_tools.akn_canonicalizza
       # Stesso ordine del build per le stage coperte dal gate: le citazioni

@@ -5,8 +5,11 @@
 - Grafo riferimenti del corpus normativa: archi fonte→bersaglio da regex sul
   markdown, citazioni AKN, abrogazioni regex e citazioni costituzionali.
 - Derivato `data/derived/riferimenti.parquet` letto come `local_file`.
-- Support: `akn_relations` per `mart_lg_relazioni` (relazioni AKN tipizzate
-  `insertion`/`substitution`/`split`/`join`/`renumbering`).
+- Support: `akn_relations` per `mart_lg_relazioni`:
+  - relazioni AKN tipizzate (`insertion`/`substitution`/`split`/`join`/
+    `renumbering`), e
+  - `articolo`/`locator`/`detail` delle `citation`/`repeal` AKN (il clean
+    `riferimenti` non li espone: senza questo join andrebbero persi).
 
 ## Struttura
 
@@ -67,3 +70,8 @@
   dell'espressione consolidata), non `fonte_anno` di emanazione.
 - `mart_top_bersagli` limita a 200 righe (soglia >= 20 citazioni); non è
   l'elenco completo dei bersagli.
+- `akn_rif` aggancia `akn_relations` sulle chiavi `(fonte_urn, target_urn,
+  rel_type)` (univoche); 6.371 righe AKN del clean `riferimenti` non trovano
+  match nello snapshot (6.057 `citation`, 314 `abroga`) e restano senza
+  `articolo`/`locator`/`detail`. I locator AKN nel mart sono 65.231 su
+  `abroga` e 103.388 su `citation`+`aggiornamento` (102.229 + 1.159).
