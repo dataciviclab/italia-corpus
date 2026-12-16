@@ -31,10 +31,19 @@ clean:
     - fonte_file
     - fonte_urn
     - fonte_codice
+    - eiv_raw
+    - eiv
+    - eli_version
+    - eli_type_document
+    - eli_date_document
     - n_refs
-    - n_active_mods
+    - n_event_ref
     - n_repeal_events
+    - n_active_mods
+    - mod_types_json
     - has_workflow
+    - n_passive_ref
+    - event_types_json
   validate:
     primary_key: [fonte_file]
     not_null: [fonte_file]
@@ -52,12 +61,14 @@ mart:
   validate:
     table_rules:
       mart_eiv_per_decennio:
-        required_columns: [decennio, n_con_eiv]
+        required_columns: [decennio, n_con_eiv, n_atti, n_con_modifiche, n_con_workflow]
         primary_key: [decennio]
+        not_null: [decennio]
         min_rows: 5
       mart_modifiche_anno:
-        required_columns: [anno_atto, n_atti]
+        required_columns: [anno_atto, n_atti, n_con_modifiche, tot_modifiche, n_con_repeal, n_con_workflow, refs_medie]
         primary_key: [anno_atto]
+        not_null: [anno_atto]
         min_rows: 50
 
 validation:

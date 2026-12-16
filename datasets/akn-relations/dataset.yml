@@ -30,9 +30,14 @@ clean:
   required_columns:
     - edge_id
     - fonte_urn
+    - fonte_codice
     - target_urn
     - rel_type
     - origin
+    - detail
+    - locator
+    - articolo
+    - contesto
   validate:
     # edge_id = hash stabile di tutti gli attributi (gestisce duplicati di dettaglio)
     primary_key: [edge_id]
@@ -51,12 +56,14 @@ mart:
   validate:
     table_rules:
       mart_relazioni_per_tipo:
-        required_columns: [rel_type, origin, n_relazioni]
+        required_columns: [rel_type, origin, n_relazioni, n_fonti, n_bersagli, n_senza_target]
         primary_key: [rel_type, origin]
+        not_null: [rel_type, origin]
         min_rows: 5
       mart_modifiche_tipizzate:
-        required_columns: [rel_type, n_relazioni]
+        required_columns: [rel_type, n_relazioni, n_fonti, n_bersagli]
         primary_key: [rel_type]
+        not_null: [rel_type]
         min_rows: 3
 
 validation:

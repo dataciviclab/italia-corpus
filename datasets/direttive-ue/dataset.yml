@@ -40,11 +40,24 @@ clean:
     - urn_varianti
     - n_citazioni
     - stato
+    - motivo
+    - work_uri
+    - titolo_ita
+    - titolo_eng
     - titolo
     - data
+    - scadenze
     - scadenza_recepimento
+    - n_scadenze
+    - in_vigore
+    - n_misure_ita
+    - prima_notifica_ita
+    - prima_misura_ita_data
     - ritardo_recepimento_giorni
     - ritardo_plausibile
+    - misura_ita_titolo
+    - eurlex_url
+    - eli_url
   validate:
     primary_key: [celex]
     not_null: [celex, stato]
@@ -54,11 +67,20 @@ mart:
   tables:
     - name: "mart_direttive_per_anno"
       sql: "sql/mart_direttive_per_anno.sql"
+    - name: "mart_lg_direttive"
+      sql: "sql/mart_lg_direttive.sql"
   required_tables:
     - "mart_direttive_per_anno"
+    - "mart_lg_direttive"
   validate:
     table_rules:
       mart_direttive_per_anno:
-        required_columns: [anno, stato, n_direttive]
+        required_columns: [anno, stato, n_direttive, n_con_ritardo, n_in_ritardo, ritardo_mediano_giorni]
         primary_key: [anno, stato]
+        not_null: [anno, stato]
         min_rows: 50
+      mart_lg_direttive:
+        required_columns: [celex, titolo, data, in_vigore, stato]
+        primary_key: [celex]
+        not_null: [celex]
+        min_rows: 100

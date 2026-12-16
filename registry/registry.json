@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repo": "italia-corpus",
   "source_repo": "dataciviclab/italia-corpus",
-  "updated_at": "2026-12-07",
+  "updated_at": "2026-12-16",
   "gcs": {
     "clean": "year",
     "prefix": "italia-corpus/"
@@ -438,7 +438,8 @@
         }
       ],
       "mart_refs": [
-        "atti_index__mart_catalogo_copertura"
+        "atti_index__mart_catalogo_copertura",
+        "atti_index__mart_lg_catalogo"
       ],
       "last_run": {
         "at": "2026-12-07T14:37:50.098448+00:00",
@@ -581,7 +582,8 @@
         }
       ],
       "mart_refs": [
-        "direttive_ue__mart_direttive_per_anno"
+        "direttive_ue__mart_direttive_per_anno",
+        "direttive_ue__mart_lg_direttive"
       ],
       "last_run": {
         "at": "2026-12-07T14:37:51.919194+00:00",
@@ -824,7 +826,8 @@
       "mart_refs": [
         "normativa__mart_atti_per_tipo",
         "normativa__mart_materia_stato",
-        "normativa__mart_candidati_sunsetting"
+        "normativa__mart_candidati_sunsetting",
+        "normativa__mart_lg_atti"
       ],
       "last_run": {
         "at": "2026-12-07T14:37:52.716174+00:00",
@@ -995,7 +998,8 @@
         "riferimenti__mart_top_bersagli",
         "riferimenti__mart_citazioni_costituzionali",
         "riferimenti__mart_frontiera",
-        "riferimenti__mart_frontiera_epoca"
+        "riferimenti__mart_frontiera_epoca",
+        "riferimenti__mart_lg_relazioni"
       ],
       "last_run": {
         "at": "2026-12-07T14:37:53.749023+00:00",
@@ -1107,7 +1111,22 @@
       "dataset": "atti_index",
       "table": "mart_catalogo_copertura",
       "layout": "year",
-      "year": 2026
+      "year": 2026,
+      "primary_key": [
+        "anno",
+        "denominazione",
+        "classe"
+      ]
+    },
+    {
+      "slug": "atti_index__mart_lg_catalogo",
+      "dataset": "atti_index",
+      "table": "mart_lg_catalogo",
+      "layout": "year",
+      "year": 2026,
+      "primary_key": [
+        "urn"
+      ]
     },
     {
       "slug": "direttive_ue__mart_direttive_per_anno",
@@ -1118,6 +1137,16 @@
       "primary_key": [
         "anno",
         "stato"
+      ]
+    },
+    {
+      "slug": "direttive_ue__mart_lg_direttive",
+      "dataset": "direttive_ue",
+      "table": "mart_lg_direttive",
+      "layout": "year",
+      "year": 2026,
+      "primary_key": [
+        "celex"
       ]
     },
     {
@@ -1139,6 +1168,16 @@
       "year": 2026,
       "primary_key": [
         "materia"
+      ]
+    },
+    {
+      "slug": "normativa__mart_lg_atti",
+      "dataset": "normativa",
+      "table": "mart_lg_atti",
+      "layout": "year",
+      "year": 2026,
+      "primary_key": [
+        "urn"
       ]
     },
     {
@@ -1205,6 +1244,22 @@
       "primary_key": [
         "decennio_bersaglio",
         "esito"
+      ]
+    },
+    {
+      "slug": "riferimenti__mart_lg_relazioni",
+      "dataset": "riferimenti",
+      "table": "mart_lg_relazioni",
+      "layout": "year",
+      "year": 2026,
+      "primary_key": [
+        "fonte_urn",
+        "bersaglio_urn",
+        "bersaglio_id",
+        "bersaglio_celex",
+        "rel_type",
+        "rel_type_fonte",
+        "origine"
       ]
     },
     {

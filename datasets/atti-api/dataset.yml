@@ -35,12 +35,20 @@ clean:
   required_columns:
     - urn
     - titolo
+    - sotto_titolo
+    - tipo_codice
     - tipo_descrizione
     - numero
     - anno
+    - anno_gu
+    - numero_gu
     - vigenza_inizio
+    - vigenza_fine
     - stato
     - materia
+    - n_articoli
+    - source
+    - fetched_at
   validate:
     # URN = identità dell'atto (una riga per atto fetchato)
     primary_key: [urn]
@@ -56,6 +64,7 @@ mart:
   validate:
     table_rules:
       mart_atti_api_materia:
-        required_columns: [materia, stato, n_atti]
+        required_columns: [materia, stato, n_atti, anno_min, anno_max, n_con_vigenza]
         primary_key: [materia, stato]
+        not_null: [materia, stato]
         min_rows: 3

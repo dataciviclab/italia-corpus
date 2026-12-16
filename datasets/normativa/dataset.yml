@@ -12,6 +12,13 @@ dataset:
     start_year: 1874
     end_year: 2026
 
+support:
+  # atti fuori collezione con vigenza reale: stesso contratto di mart_lg_atti
+  - type: dataset
+    name: atti_api
+    config: ../atti-api/dataset.yml
+    years: [2026]
+
 raw:
   output_policy: "overwrite"
   sources:
@@ -36,6 +43,8 @@ clean:
     - oggetto
     - celex
     - anno_atto
+    - anno_dir
+    - ritardo
     - urn
     - codice_redazionale
     - versione
@@ -46,13 +55,28 @@ clean:
     - vigenza_fonte
     - lunghezza_caratteri
     - lunghezza_parole
+    - riferimenti_interni
     - duplicato
     - n_citazioni
     - orfano
     - qualita_score
     - materia
     - sunsetting_score
+    - eta_anni
+    - anni_senza_citazioni
     - ingresso_in_vigore
+    - akn_n_refs
+    - akn_n_active_mods
+    - akn_n_passive_ref
+    - akn_n_repeal_events
+    - akn_mod_types
+    - akn_has_workflow
+    - akn_meta_source
+    - n_articoli_cost
+    - articoli_cost
+    - abrogato_da
+    - n_abrogazioni
+    - atto_id
   validate:
     # filename è univoco sul corpus (22017/22017); urn no (doppie espressioni)
     primary_key: [filename]
@@ -67,24 +91,35 @@ mart:
       sql: "sql/mart_materia_stato.sql"
     - name: "mart_candidati_sunsetting"
       sql: "sql/mart_candidati_sunsetting.sql"
+    - name: "mart_lg_atti"
+      sql: "sql/mart_lg_atti.sql"
   required_tables:
     - "mart_atti_per_tipo"
     - "mart_materia_stato"
     - "mart_candidati_sunsetting"
+    - "mart_lg_atti"
   validate:
     table_rules:
       mart_atti_per_tipo:
-        required_columns: [tipo, stato, n_atti]
+        required_columns: [tipo, stato, n_atti, parole_medie, qualita_media, n_orfani, n_duplicati, n_con_eiv]
         primary_key: [tipo, stato]
+        not_null: [tipo, stato]
         min_rows: 10
       mart_materia_stato:
-        required_columns: [materia, stato, n_atti]
+        required_columns: [materia, stato, n_atti, qualita_media, sunsetting_medio, n_orfani, n_citati]
         primary_key: [materia, stato]
+        not_null: [materia, stato]
         min_rows: 20
       mart_candidati_sunsetting:
-        required_columns: [materia, n_candidati]
+        required_columns: [materia, n_candidati, sunsetting_medio, eta_media, citazioni_medie, parole_medie]
         primary_key: [materia]
+        not_null: [materia]
         min_rows: 3
+      mart_lg_atti:
+        required_columns: [urn, tipo, data, numero, titolo, celex, anno_atto, codice_redazionale, stato, vigenza_fonte, materia, qualita_score, sunsetting_score, eta_anni, anni_senza_citazioni, ingresso_in_vigore, filename, n_citazioni, orfano, akn_n_refs, akn_n_active_mods, akn_n_passive_ref, akn_n_repeal_events, abrogato_da, n_abrogazioni, in_corpus, origine_fonte, vigenza_fine]
+        primary_key: [urn]
+        not_null: [urn, origine_fonte, in_corpus]
+        min_rows: 10000
 
 validation:
   fail_on_error: true

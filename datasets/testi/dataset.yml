@@ -54,8 +54,9 @@ mart:
   validate:
     table_rules:
       mart_testi_per_anno:
-        required_columns: [anno, n_testi, chars_medi]
+        required_columns: [anno, n_testi, chars_medi, chars_max, testi_vuoti]
         primary_key: [anno]
+        not_null: [anno]
         min_rows: 100
 
 validation:
