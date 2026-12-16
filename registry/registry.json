@@ -114,7 +114,7 @@
         "akn_act_meta__mart_modifiche_anno"
       ],
       "last_run": {
-        "at": "2026-12-16T20:10:40.939174+00:00",
+        "at": "2026-12-16T22:10:53.688194+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -195,7 +195,7 @@
         "akn_relations__mart_modifiche_tipizzate"
       ],
       "last_run": {
-        "at": "2026-12-16T20:10:41.660299+00:00",
+        "at": "2026-12-16T22:10:54.541745+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -308,7 +308,7 @@
         "atti_api__mart_atti_api_materia"
       ],
       "last_run": {
-        "at": "2026-12-16T20:10:43.789794+00:00",
+        "at": "2026-12-16T22:10:57.077322+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -442,7 +442,7 @@
         "atti_index__mart_lg_catalogo"
       ],
       "last_run": {
-        "at": "2026-12-16T20:10:44.400774+00:00",
+        "at": "2026-12-16T22:10:57.786230+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -586,7 +586,7 @@
         "direttive_ue__mart_lg_direttive"
       ],
       "last_run": {
-        "at": "2026-12-16T20:10:46.368746+00:00",
+        "at": "2026-12-16T22:11:00.126821+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -608,7 +608,7 @@
         "end": 2026
       },
       "partitions": {
-        "2026": 22409
+        "2026": 22408
       },
       "columns": [
         {
@@ -830,7 +830,72 @@
         "normativa__mart_lg_atti"
       ],
       "last_run": {
-        "at": "2026-12-16T20:10:47.035844+00:00",
+        "at": "2026-12-16T22:11:00.942244+00:00",
+        "year": 2026,
+        "status": "SUCCESS"
+      }
+    },
+    {
+      "slug": "revisioni_costituzionali",
+      "name": "Revisioni Costituzionali",
+      "description": "Leggi costituzionali dal 1947 (collezione italia-corpus): revisioni, statuti speciali e altre leggi costituzionali, con URN, data, titolo e articoli modificati. Include 3 leggi pre-costituzionali del 1947 che la fonte classifica come leggi costituzionali.\n",
+      "source_id": "normattiva",
+      "tags": [
+        "normativa",
+        "costituzione",
+        "revisioni",
+        "leggi-costituzionali"
+      ],
+      "category": "normativa",
+      "period": {
+        "start": 1948,
+        "end": 2023
+      },
+      "partitions": {
+        "2026": 50
+      },
+      "columns": [
+        {
+          "name": "urn",
+          "type": "VARCHAR",
+          "role": "dimension"
+        },
+        {
+          "name": "codice_redazionale",
+          "type": "VARCHAR",
+          "role": "dimension"
+        },
+        {
+          "name": "data",
+          "type": "DATE",
+          "role": "dimension"
+        },
+        {
+          "name": "titolo",
+          "type": "VARCHAR",
+          "role": "dimension"
+        },
+        {
+          "name": "articoli_modificati",
+          "type": "VARCHAR",
+          "role": "dimension"
+        },
+        {
+          "name": "n_articoli",
+          "type": "INTEGER",
+          "role": "metric"
+        },
+        {
+          "name": "tipo",
+          "type": "VARCHAR",
+          "role": "dimension"
+        }
+      ],
+      "mart_refs": [
+        "revisioni_costituzionali__mart_revisioni_costituzionali"
+      ],
+      "last_run": {
+        "at": "2026-12-16T22:11:02.148014+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -852,7 +917,7 @@
         "end": 2026
       },
       "partitions": {
-        "2026": 401118
+        "2026": 401132
       },
       "columns": [
         {
@@ -1002,7 +1067,7 @@
         "riferimenti__mart_lg_relazioni"
       ],
       "last_run": {
-        "at": "2026-12-16T20:10:48.041733+00:00",
+        "at": "2026-12-16T22:11:02.886821+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -1047,7 +1112,7 @@
         "testi__mart_testi_per_anno"
       ],
       "last_run": {
-        "at": "2026-12-16T20:10:52.022371+00:00",
+        "at": "2026-12-16T22:13:53.497752+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -1189,6 +1254,16 @@
       "primary_key": [
         "materia",
         "stato"
+      ]
+    },
+    {
+      "slug": "revisioni_costituzionali__mart_revisioni_costituzionali",
+      "dataset": "revisioni_costituzionali",
+      "table": "mart_revisioni_costituzionali",
+      "layout": "year",
+      "year": 2026,
+      "primary_key": [
+        "urn"
       ]
     },
     {
