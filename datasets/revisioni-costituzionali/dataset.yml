@@ -1,0 +1,66 @@
+root: "../../out"
+schema_version: 1
+
+dataset:
+  name: "revisioni_costituzionali"
+  source_id: "normattiva"
+  tags: [normativa, costituzione, revisioni, leggi-costituzionali]
+  category: normativa
+  description: >
+    Leggi costituzionali dal 1947 (collezione italia-corpus): revisioni,
+    statuti speciali e altre leggi costituzionali, con URN, data, titolo e
+    articoli modificati. Include 3 leggi pre-costituzionali del 1947 che la
+    fonte classifica come leggi costituzionali.
+  years: [2026]
+  time_coverage:
+    start_year: 1948
+    end_year: 2023
+
+raw:
+  output_policy: overwrite
+  sources:
+    - name: "revisioni_costituzionali_parquet"
+      type: "local_file"
+      args:
+        # Generato da `lab_tools.extract` (anche `--testi-only` nel publish):
+        # estrae le leggi della collezione `Leggi costituzionali` con gli
+        # articoli modificati. Non committato: è un raw derivato.
+        path: "../../data/derived/revisioni_costituzionali.parquet"
+        filename: "revisioni_costituzionali.parquet"
+      primary: true
+
+clean:
+  sql: "sql/clean.sql"
+  read:
+    source: auto
+    mode: latest
+  required_columns:
+    - urn
+    - codice_redazionale
+    - data
+    - titolo
+    - articoli_modificati
+    - n_articoli
+    - tipo
+  validate:
+    min_rows: 40
+    not_null:
+      - urn
+    primary_key: [urn]
+
+mart:
+  tables:
+    - name: "mart_revisioni_costituzionali"
+      sql: "sql/mart_revisioni_costituzionali.sql"
+  required_tables:
+    - "mart_revisioni_costituzionali"
+  validate:
+    table_rules:
+      mart_revisioni_costituzionali:
+        required_columns: [urn, codice_redazionale, data, titolo, articoli_modificati, n_articoli, tipo]
+        primary_key: [urn]
+        not_null: [urn]
+        min_rows: 40
+
+validation:
+  fail_on_error: true
