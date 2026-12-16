@@ -114,7 +114,7 @@
         "akn_act_meta__mart_modifiche_anno"
       ],
       "last_run": {
-        "at": "2026-12-07T14:37:46.024870+00:00",
+        "at": "2026-12-16T20:10:40.939174+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -195,7 +195,7 @@
         "akn_relations__mart_modifiche_tipizzate"
       ],
       "last_run": {
-        "at": "2026-12-07T14:37:46.878020+00:00",
+        "at": "2026-12-16T20:10:41.660299+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -308,7 +308,7 @@
         "atti_api__mart_atti_api_materia"
       ],
       "last_run": {
-        "at": "2026-12-07T14:37:49.365329+00:00",
+        "at": "2026-12-16T20:10:43.789794+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -442,7 +442,7 @@
         "atti_index__mart_lg_catalogo"
       ],
       "last_run": {
-        "at": "2026-12-07T14:37:50.098448+00:00",
+        "at": "2026-12-16T20:10:44.400774+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -586,7 +586,7 @@
         "direttive_ue__mart_lg_direttive"
       ],
       "last_run": {
-        "at": "2026-12-07T14:37:51.919194+00:00",
+        "at": "2026-12-16T20:10:46.368746+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -830,7 +830,7 @@
         "normativa__mart_lg_atti"
       ],
       "last_run": {
-        "at": "2026-12-07T14:37:52.716174+00:00",
+        "at": "2026-12-16T20:10:47.035844+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -1002,7 +1002,7 @@
         "riferimenti__mart_lg_relazioni"
       ],
       "last_run": {
-        "at": "2026-12-07T14:37:53.749023+00:00",
+        "at": "2026-12-16T20:10:48.041733+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -1024,7 +1024,7 @@
         "end": 2026
       },
       "partitions": {
-        "2026": 22409
+        "2026": 22408
       },
       "columns": [
         {
@@ -1047,7 +1047,7 @@
         "testi__mart_testi_per_anno"
       ],
       "last_run": {
-        "at": "2026-12-07T14:37:57.077931+00:00",
+        "at": "2026-12-16T20:10:52.022371+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
