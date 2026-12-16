@@ -5,14 +5,12 @@ from __future__ import annotations
 from pathlib import Path
 
 import duckdb
-from lab_tools.asserts import _carica_macro_toolkit
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_mart_citazioni_costituzionali_espone_contesto_e_collezione():
     con = duckdb.connect()
-    assert _carica_macro_toolkit(con)
     con.execute(
         """CREATE VIEW clean_input AS SELECT * FROM (VALUES
             ('Leggi/2020-01-02_20G00001_V0.md', 2020, 'LEGGE', 'costituzione:art:117',

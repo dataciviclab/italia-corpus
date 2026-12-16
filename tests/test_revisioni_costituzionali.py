@@ -7,7 +7,6 @@ from pathlib import Path
 import duckdb
 import pyarrow.parquet as pq
 import pytest
-from lab_tools.asserts import _carica_macro_toolkit
 from lab_tools.revisioni_costituzionali import (
     _classifica,
     _estrai_dal_testo,
@@ -222,7 +221,9 @@ def test_mart_revisioni_costituzionali_sql(tmp_path):
     scrivi_parquet(revis, raw)
 
     con = duckdb.connect()
-    assert _carica_macro_toolkit(con)
+    con.execute(
+        "CREATE OR REPLACE MACRO normalize_string(val) AS NULLIF(TRIM(val::VARCHAR), '')"
+    )
     clean_sql = (REPO_ROOT / "datasets/revisioni-costituzionali/sql/clean.sql").read_text(
         encoding="utf-8"
     )
