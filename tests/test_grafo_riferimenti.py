@@ -1038,6 +1038,17 @@ class TestDelegaPreambolo:
         assert len(righe) == 1
         assert righe[0]["articolo"] == "art_19-bis"
 
+    def test_suffisso_solo_ammesso_e_normalizzato(self):
+        """Suffisso solo per i noti (`bis`…), senza spazi, e in minuscolo."""
+        righe = estrai_deleghe_preambolo(
+            "Visto l'articolo 19-BIS della [legge 5 marzo 2024, n. 21](../x.md);"
+        )
+        assert righe[0]["articolo"] == "art_19-bis"
+        righe = estrai_deleghe_preambolo(
+            "Visto l'articolo 5 - comma 2 della [legge 5 marzo 2024, n. 21](../x.md);"
+        )
+        assert righe[0]["articolo"] == "art_5"
+
     def test_origine_delega_solo_dal_preambolo(self):
         """Un arco `delega` da un'altra origine va bloccato alla fonte."""
         _verifica_origine_delega([{"rel_type": "delega", "origine": "preambolo"}])

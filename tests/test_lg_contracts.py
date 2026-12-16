@@ -126,6 +126,11 @@ def test_mart_lg_relazioni_provenienza_e_union(tmp_path):
     assert not out.duplicated(pk).any()
     by_rel = out.set_index("rel_type")
     assert by_rel.loc["aggiornamento", "in_nota"] is not None
+    # Il join a `akn_relations` riporta articolo/locator/detail sulle citation AKN.
+    agg = out[out["rel_type"] == "aggiornamento"].iloc[0]
+    assert agg["articolo"] == "art_2"
+    assert agg["locator"] == "art_2"
+    assert agg["detail"] == "detail"
     assert "aggiornamento" in set(out.rel_type)
     assert "modifica" in set(out.rel_type) and "sostituisce" in set(out.rel_type)
     assert by_rel.loc["cita_costituzione", "target_id"] == "costituzione:art:3"
