@@ -848,8 +848,8 @@
       ],
       "category": "normativa",
       "period": {
-        "start": 1948,
-        "end": 2023
+        "start": 1947,
+        "end": 2026
       },
       "partitions": {
         "2026": 50
@@ -895,7 +895,7 @@
         "revisioni_costituzionali__mart_revisioni_costituzionali"
       ],
       "last_run": {
-        "at": "2026-12-17T13:48:39.646829+00:00",
+        "at": "2026-12-17T16:21:25.996314+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
