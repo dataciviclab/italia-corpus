@@ -13,7 +13,7 @@
 
 ## Struttura
 
-- Clean: 400.436 righe, 27 colonne (partizione 2026; copertura 1874-2026).
+- Clean: 400.432 righe, 27 colonne (partizione 2026; copertura 1874-2026).
 - Mart: 8 tabelle — `mart_riferimenti_urn` (288.848), `mart_debt_legale` (4),
   `mart_citazioni_per_origine` (2), `mart_top_bersagli` (200),
   `mart_citazioni_costituzionali` (10.076), `mart_frontiera` (6),

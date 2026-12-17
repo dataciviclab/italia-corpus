@@ -37,12 +37,23 @@ RE_LINK = re.compile(r'\.\./([^)]+?)\.md')
 # titolo markdown), non affidato alla finestra di contesto (#115).
 RE_NOTA_INIZIO = re.compile(
     r"^\s*(?:"
-    r"N\s*O\s*T\s*E\b|"
-    r"(?:NOTE|NOTA)\b|"
-    r"(?:Note|Nota)(?:\s+\[[^\]]+\])?\s+"
-    r"(?:alle|alla|al|agli|ai|all|dall|redazional|unica\s+relativa)|"
-    r"(?:Avvertenza|Avvertenze|AVVERTENZA|AVVERTENZE)\b"
-    r")"
+    r"n\s*o\s*t\s*e\s*[.:]?\s*$|"
+    r"not[ae]\s*[.:]?\s*$|"
+    r"not[ae](?:\s+\[[^\]]+\])?\s+(?:"
+    r"alle|alla|agli|all|dall|dell|delle|unica|"
+    r"a(?:l{1,3}e|ile)|a[i]?l['’]|al\w?['’]art|l['’]art|art|articolo|"
+    r"titolo|premess\w*|preambolo|premessa|redazional\w*|"
+    r"introduttiv\w*|informativ\w*|bene|avvertenz"
+    r")(?!\w)|"
+    # Avvertenza/Avvertenze (title/upper) può avere testo dopo; le minuscole
+    # valgono solo come intestazione autonoma (`avvertenza:`), non frasi
+    # ordinarie tipo «avvertenze per specifici gruppi a rischio».
+    r"(?-i:Avvertenza|Avvertenze|AVVERTENZA|AVVERTENZE)\b|"
+    r"avvertenz[ae]\s*[.:]?\s*$|"
+    r"n\s*o\s*t\s*e\s+avvertenz[ae]\b|"
+    r"not[ae]\s+al\b"
+    r")",
+    re.IGNORECASE,
 )
 RE_HEADING_MD = re.compile(r"^\s*#{1,4}\s")
 RE_URN_NUDO = re.compile(r"urn:nir:[^\s\)#\">]+")
@@ -274,7 +285,16 @@ def intervalli_note(body: str) -> list[tuple[int, int, str]]:
                 nuova_intestazione = "Note alle premesse"
             elif "titolo" in basso:
                 nuova_intestazione = "Nota al titolo"
-            elif "all" in basso or "dall" in basso or "agli" in basso or "ai " in basso:
+            elif (
+                "all" in basso
+                or "dall" in basso
+                or "dell" in basso
+                or "agli" in basso
+                or "ai " in basso
+                or "art" in basso
+                or "l'" in basso
+                or "l’" in basso
+            ):
                 nuova_intestazione = "Note all'art."
             if in_nota:
                 intervalli.append((inizio, pos, intestazione))

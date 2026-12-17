@@ -793,6 +793,37 @@ class TestNoteRedazionali:
         assert len(out) == 2
         assert out[0][2] is None and out[1][2] == "Note all'art."
 
+    @pytest.mark.parametrize(
+        ("header", "atteso"),
+        [
+            ("Note art. 4:", "Note all'art."),
+            ("Note dell'art. 16:", "Note all'art."),
+            ("Nota dell'art. 6:", "Note all'art."),
+            ("Nota l'art. 54:", "Note all'art."),
+            ("Note aIle premesse:", "Note alle premesse"),
+            ("nota al titolo.", "Nota al titolo"),
+            ("avvertenza:", "Avvertenza"),
+            ("Note", "Note redazionali"),
+            ("Nota:", "Note redazionali"),
+            ("Nota redazionale", "Nota redazionale"),
+        ],
+    )
+    def test_varianti_intestazione(self, header, atteso):
+        body = f"## Art. 1.\nTesto.\n{header}\n- [norma](../Leggi/x.md)\n"
+        [(_, contesto, intestazione)] = estrai_link_con_contesto_e_nota(body)
+        assert intestazione == atteso
+        assert contesto.startswith(atteso)
+
+    def test_avvertenze_ordinarie_non_sono_nota(self):
+        body = (
+            "## Art. 1.\n"
+            "avvertenze per specifici gruppi a rischio;\n"
+            "Vedi [norma](../Leggi/x.md).\n"
+        )
+        [(_, contesto, intestazione)] = estrai_link_con_contesto_e_nota(body)
+        assert intestazione is None
+        assert not contesto.startswith(("Avvertenza", "Note"))
+
     def test_urn_note_separati(self):
         body = (
             "## Art. 1.\n"
