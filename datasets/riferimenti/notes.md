@@ -76,6 +76,12 @@
   compare anche nel corpo non viene prefissato: il pairing AKN considera tutti
   i link markdown (inclusi `.md` nella stessa cartella e URL Normattiva), non
   solo `../`, e a parità usa il contesto del corpo.
+- Il `peso` (weight) di una riga regex conta **tutte** le occorrenze del link
+  nell'atto, anche quelle in nota quando la coppia è mista corpo+nota: la
+  precedenza al corpo vale per `in_nota` e `contesto`, non ricalcola il peso.
+  Gli archi AKN hanno peso 1. Gli atti distinti non cambiano; per le coppie
+  miste Σweight include anche occorrenze in nota (un peso body-only è un
+  eventuale follow-up).
 - La guardia temporale dei consumer deve usare `fonte_anno_espressione` (anno
   dell'espressione consolidata), non `fonte_anno` di emanazione.
 - `mart_top_bersagli` limita a 200 righe (soglia >= 20 citazioni); non è
