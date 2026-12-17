@@ -353,7 +353,9 @@ def estrai_urn_note(body: str) -> tuple[dict[str, str], set[str]]:
     urns_nota: dict[str, str] = {}
     urns_testo: set[str] = set()
     for m in RE_URN_NUDO.finditer(body):
-        urn = m.group(0).rstrip(".,;:")
+        # Un URN in URL può portare frammenti (`~art17`, `!vig=`): il pairing
+        # AKN usa l'URN nudo, senza frammento.
+        urn = re.split(r"[~!]", m.group(0), maxsplit=1)[0].rstrip(".,;:")
         pos = m.start()
         intestazione = next(
             (h for a, b, h in note if a <= pos < b),

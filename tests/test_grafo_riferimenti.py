@@ -830,9 +830,11 @@ class TestNoteRedazionali:
             "Visto https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1990;1.\n"
             "Note all'art. 1:\n"
             "- Si riporta https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1991;2.\n"
+            "  e https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1992;3!vig=2020~art17.\n"
         )
         note, testo = estrai_urn_note(body)
         assert note.get("urn:nir:stato:legge:1991;2") == "Note all'art."
+        assert note.get("urn:nir:stato:legge:1992;3") == "Note all'art."
         assert "urn:nir:stato:legge:1990;1" in testo
 
 

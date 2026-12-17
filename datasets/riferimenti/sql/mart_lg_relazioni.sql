@@ -73,7 +73,7 @@ rif AS (
         CASE
             WHEN regexp_matches(
                 lower(COALESCE(c.contesto, '')),
-                '(note\s+alle\s+premesse|not[ae]\s+[a-z]*e\s+premesse|not[ae]\s+[a-z]+\s+premesse|not[ae]\s+al\s+preambolo|not[ae]\s+alla\s+premessa|not[ae]\s+all[''’]?art|not[ae]\s+dell[''’]|not[ae]\s+l[''’]|not[ae]\s+art|not[ae]\s+al\s+titolo|not[ae]\s+titolo|not[ae]\s+agli\s+articoli|not[ae]\s+redazional|not[ae]\s+introduttiv|not[ae]\s+informativ|not[ae]\s+bene|not[ae]\s+unica\s+relativa|note\s*=|si\s+riporta|si\s+vedano\s+le\s+note|\bavvertenz[ae]\b)'
+                '(note\s+alle\s+premesse|^not[ae]\s+all[''’]?art|^not[ae]\s+dell[''’]\s*art|^not[ae]\s+al\s+titolo|^not[ae]\s+redazional|^not[ae]\s+al\s+preambolo|^not[ae]\s+alla\s+premessa|^not[ae]\s+agli\s+articoli|^not[ae]\s+a[a-z]*e\s+premesse|^not[ae]\s+delle\s+premesse|note\s*=|si\s+riporta|si\s+vedano\s+le\s+note|\bavvertenz[ae]\b)'
             ) THEN TRUE
             ELSE FALSE
         END AS in_nota
@@ -120,7 +120,7 @@ akn AS (
         CASE
             WHEN regexp_matches(
                 lower(COALESCE(a.contesto, '')),
-                '(note\s+alle\s+premesse|not[ae]\s+[a-z]*e\s+premesse|not[ae]\s+[a-z]+\s+premesse|not[ae]\s+al\s+preambolo|not[ae]\s+alla\s+premessa|not[ae]\s+all[''’]?art|not[ae]\s+dell[''’]|not[ae]\s+l[''’]|not[ae]\s+art|not[ae]\s+al\s+titolo|not[ae]\s+titolo|not[ae]\s+agli\s+articoli|not[ae]\s+redazional|not[ae]\s+introduttiv|not[ae]\s+informativ|not[ae]\s+bene|not[ae]\s+unica\s+relativa|note\s*=|si\s+riporta|si\s+vedano\s+le\s+note|\bavvertenz[ae]\b)'
+                '(note\s+alle\s+premesse|^not[ae]\s+all[''’]?art|^not[ae]\s+dell[''’]\s*art|^not[ae]\s+al\s+titolo|^not[ae]\s+redazional|^not[ae]\s+al\s+preambolo|^not[ae]\s+alla\s+premessa|^not[ae]\s+agli\s+articoli|^not[ae]\s+a[a-z]*e\s+premesse|^not[ae]\s+delle\s+premesse|note\s*=|si\s+riporta|si\s+vedano\s+le\s+note|\bavvertenz[ae]\b)'
             ) THEN TRUE
             ELSE FALSE
         END AS in_nota

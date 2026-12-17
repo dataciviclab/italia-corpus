@@ -116,7 +116,13 @@ def test_mart_lg_relazioni_provenienza_e_union(tmp_path):
             ('urn:a', 'urn:h', '', '', 'citation', 'regex', 1, 2020, 2020, 2010, 'nir',
              'in_corpus', 'Note alle premesse — articolo 17 della legge 400/1988', '', false),
             ('urn:a', 'urn:i', '', '', 'citation', 'regex', 1, 2020, 2020, 2010, 'nir',
-             'in_corpus', 'Nota dell''art. 6: si riporta il testo', '', false)
+             'in_corpus', 'Nota dell''art. 6: si riporta il testo', '', false),
+            ('urn:a', 'urn:j', '', '', 'citation', 'regex', 1, 2020, 2020, 2010, 'nir',
+             'in_corpus', 'Vista la comunicazione con nota dell''8 novembre 1989, a norma dell''art. 17', '', false),
+            ('urn:a', 'urn:k', '', '', 'citation', 'regex', 1, 2020, 2020, 2010, 'nir',
+             'in_corpus', 'allega alla nota informativa di cui all''articolo 179', '', false),
+            ('urn:a', 'urn:l', '', '', 'citation', 'regex', 1, 2020, 2020, 2010, 'nir',
+             'in_corpus', 'NOTA BENE: il certificato medico', '', false)
         ) t(fonte_urn, bersaglio_urn, bersaglio_id, bersaglio_celex, rel_type, origine,
             peso, fonte_anno, fonte_anno_espressione, bersaglio_anno, dominio_bersaglio,
             esito, contesto, articolo, clausola_lettura)"""
@@ -154,6 +160,10 @@ def test_mart_lg_relazioni_provenienza_e_union(tmp_path):
     assert bool(premesse["in_nota"]) is True
     nota_dell_art = out[out["bersaglio_urn"] == "urn:i"].iloc[0]
     assert bool(nota_dell_art["in_nota"]) is True
+    # Falsi positivi da testo ordinario: nota dell'8/11/1989, nota informativa, NOTA BENE
+    for urn_falso in ("urn:j", "urn:k", "urn:l"):
+        falso = out[out["bersaglio_urn"] == urn_falso].iloc[0]
+        assert bool(falso["in_nota"]) is False, urn_falso
     # le relazioni AKN tipizzate espongono origine canonica 'akn'
     akn_typed = out[out["rel_type"].isin(["modifica", "sostituisce"])]
     assert set(akn_typed["origine"]) == {"akn"}
