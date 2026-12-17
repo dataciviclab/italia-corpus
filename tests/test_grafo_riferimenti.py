@@ -396,6 +396,29 @@ class TestContestoAkn:
         )
         assert "Note alle premesse" not in archi_corpo[0]["contesto"]
 
+    def test_ref_akn_con_corpo_usa_contesto_corpo(self, tmp_path, monkeypatch):
+        """Se la coppia è nel corpo, l'evidenza AKN non deve restare una nota."""
+        from lab_tools import grafo_riferimenti as g
+
+        self._parquet(tmp_path, "Nota all'art. 1: si riporta il testo")
+        monkeypatch.setattr(g, "OUTDIR", tmp_path)
+        mappa = {
+            "urn:nir:stato:legge:2020-01-01;1": "Leggi/2020.md",
+            "urn:nir:stato:legge:2019-01-01;2": "Leggi/2019.md",
+        }
+        normativa = {
+            "2020.md": {"urn": "urn:nir:stato:legge:2020-01-01;1"},
+            "2019.md": {"urn": "urn:nir:stato:legge:2019-01-01;2"},
+        }
+        pair = ("urn:nir:stato:legge:2020-01-01;1", "urn:nir:stato:legge:2019-01-01;2")
+        archi = g._archi_da_akn_relations(
+            normativa, mappa, None,
+            note_headings={},
+            body_pairs={pair},
+            body_contexts={pair: "Visto il decreto legislativo 29/1993"},
+        )
+        assert archi[0]["contesto"] == "Visto il decreto legislativo 29/1993"
+
 
 class TestCitationFuoriCorpus:
     """Le citation AKN verso atti non nel corpus non si scartano (2026-11).
@@ -832,10 +855,37 @@ class TestNoteRedazionali:
             "- Si riporta https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1991;2.\n"
             "  e https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1992;3!vig=2020~art17.\n"
         )
-        note, testo = estrai_urn_note(body)
+        note, testo, contesti = estrai_urn_note(body)
         assert note.get("urn:nir:stato:legge:1991;2") == "Note all'art."
         assert note.get("urn:nir:stato:legge:1992;3") == "Note all'art."
         assert "urn:nir:stato:legge:1990;1" in testo
+        assert "Visto" in contesti["urn:nir:stato:legge:1990;1"]
+
+    def test_link_stessa_cartella_nel_corpo_non_e_nota(self):
+        """#115: un link `.md` stesso-dir nel corpo deve battere il nota."""
+        body = (
+            "## Art. 1.\n"
+            "Visto il [decreto 29](1993-02-06_093G0067_VIGENZA_2025-10-10_V0.md);\n"
+            "Note alle premesse:\n"
+            "- Il [D.Lgs 29/1993](../Leggi%20delega/1993-02-06_093G0067.md) reca: «…».\n"
+        )
+        normativa = {
+            "1993-02-06_093G0067_VIGENZA_2025-10-10_V0.md": {
+                "urn": "urn:nir:stato:decreto.legislativo:1993-02-03;29"
+            },
+            "1993-02-06_093G0067.md": {
+                "urn": "urn:nir:stato:decreto.legislativo:1993-02-03;29"
+            },
+        }
+        note, testo, contesti = estrai_urn_note(
+            body,
+            relpath=Path("Decreti Legislativi/2024-01-01_024G00001_V0.md"),
+            normativa=normativa,
+        )
+        urn = "urn:nir:stato:decreto.legislativo:1993-02-03;29"
+        assert urn in testo
+        assert "decreto 29" in contesti[urn]
+        assert urn not in note
 
 
 class TestDominioUrn:

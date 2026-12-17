@@ -13,7 +13,7 @@
 
 ## Struttura
 
-- Clean: 400.432 righe, 27 colonne (partizione 2026; copertura 1874-2026).
+- Clean: 400.410 righe, 27 colonne (partizione 2026; copertura 1874-2026).
 - Mart: 8 tabelle — `mart_riferimenti_urn` (288.848), `mart_debt_legale` (4),
   `mart_citazioni_per_origine` (2), `mart_top_bersagli` (200),
   `mart_citazioni_costituzionali` (10.076), `mart_frontiera` (6),
@@ -73,7 +73,15 @@
   `contesto` dei link che stanno solo in nota (anche per le citation AKN,
   tramite il pairing con il markdown): il marcatore resta visibile anche
   quando è più lontano della finestra ±120 caratteri (#115). Un link che
-  compare anche nel corpo non viene prefissato.
+  compare anche nel corpo non viene prefissato: il pairing AKN considera tutti
+  i link markdown (inclusi `.md` nella stessa cartella e URL Normattiva), non
+  solo `../`, e a parità usa il contesto del corpo.
+- Il `peso` (weight) di una riga regex conta **tutte** le occorrenze del link
+  nell'atto, anche quelle in nota quando la coppia è mista corpo+nota: la
+  precedenza al corpo vale per `in_nota` e `contesto`, non ricalcola il peso.
+  Gli archi AKN hanno peso 1. Gli atti distinti non cambiano; per le coppie
+  miste Σweight include anche occorrenze in nota (un peso body-only è un
+  eventuale follow-up).
 - La guardia temporale dei consumer deve usare `fonte_anno_espressione` (anno
   dell'espressione consolidata), non `fonte_anno` di emanazione.
 - `mart_top_bersagli` limita a 200 righe (soglia >= 20 citazioni); non è
