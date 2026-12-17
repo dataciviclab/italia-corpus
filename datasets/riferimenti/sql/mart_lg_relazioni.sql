@@ -10,7 +10,10 @@
 --   * `rel_type_fonte` (tipo AKN originale quando noto, altrimenti '');
 --   * `in_nota` = citazione/testo in nota redazionale GU (`contesto` con
 --     marcatori Note alle premesse / Note all'art / Nota al titolo / Note = /
---     «Si riporta…» / «Si vedano le note» / Avvertenza): #115;
+--     «Si riporta…» / «Si vedano le note» / Avvertenza / Nota redazionale).
+--     `grafo_riferimenti` prefissa l'intestazione della sezione di nota agli
+--     archi che stanno in nota e non nel corpo: il marcatore può essere molto
+--     più lontano della finestra di contesto (±120 char) (#115);
 --   * `contesto` sempre esplicito: se assente per una riga AKN vale
 --     `akn:ref:snippet-missing`, non stringa vuota (#109);
 --   * `locator` (frammento grezzo) e `articolo` separati dal pair (#171).
@@ -70,7 +73,7 @@ rif AS (
         CASE
             WHEN regexp_matches(
                 lower(COALESCE(c.contesto, '')),
-                '(note\s+alle\s+premesse|note\s+all[''’]art|nota\s+al\s+titolo|note\s*=|si\s+riporta|si\s+vedano\s+le\s+note|\bavvertenz[ae]\b)'
+                '(note\s+alle\s+premesse|nota\s+alle\s+premesse|not[ae]\s+al\s+preambolo|not[ae]\s+alla\s+premessa|not[ae]\s+all[''’]art|not[ae]\s+al\s+titolo|not[ae]\s+agli\s+articoli|note\s*=|si\s+riporta|si\s+vedano\s+le\s+note|not[ae]\s+redazional|\bavvertenz[ae]\b)'
             ) THEN TRUE
             ELSE FALSE
         END AS in_nota
@@ -117,7 +120,7 @@ akn AS (
         CASE
             WHEN regexp_matches(
                 lower(COALESCE(a.contesto, '')),
-                '(note\s+alle\s+premesse|note\s+all[''’]art|nota\s+al\s+titolo|note\s*=|si\s+riporta|si\s+vedano\s+le\s+note|\bavvertenz[ae]\b)'
+                '(note\s+alle\s+premesse|nota\s+alle\s+premesse|not[ae]\s+al\s+preambolo|not[ae]\s+alla\s+premessa|not[ae]\s+all[''’]art|not[ae]\s+al\s+titolo|not[ae]\s+agli\s+articoli|note\s*=|si\s+riporta|si\s+vedano\s+le\s+note|not[ae]\s+redazional|\bavvertenz[ae]\b)'
             ) THEN TRUE
             ELSE FALSE
         END AS in_nota

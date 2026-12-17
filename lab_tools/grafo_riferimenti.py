@@ -31,6 +31,22 @@ NORMATIVA_PARQUET = OUTDIR / "normativa.parquet"
 
 RE_LINK = re.compile(r'\.\./([^)]+?)\.md')
 
+# Sezioni di note redazionali GU nel markdown Normattiva: il link può essere
+# lontano dal marcatore («Si riporta l'articolo…») più di _CTX_MAX caratteri.
+# Il riconoscimento è strutturale per riga (intestazione nota → prossimo
+# titolo markdown), non affidato alla finestra di contesto (#115).
+RE_NOTA_INIZIO = re.compile(
+    r"^\s*(?:"
+    r"N\s*O\s*T\s*E\b|"
+    r"(?:NOTE|NOTA)\b|"
+    r"(?:Note|Nota)(?:\s+\[[^\]]+\])?\s+"
+    r"(?:alle|alla|al|agli|ai|all|dall|redazional|unica\s+relativa)|"
+    r"(?:Avvertenza|Avvertenze|AVVERTENZA|AVVERTENZE)\b"
+    r")"
+)
+RE_HEADING_MD = re.compile(r"^\s*#{1,4}\s")
+RE_URN_NUDO = re.compile(r"urn:nir:[^\s\)#\">]+")
+
 # Soglia dell'invariante: **bersagli distinti** regex non risolti ammessi.
 # Oggi 6 (gli XML che il fetch non è riuscito a convertire); prima del churn
 # erano ~6-11, dopo il churn 1.262. Il conteggio per bersaglio (non per link)
@@ -225,6 +241,111 @@ def estrai_link(body: str) -> list[str]:
     return [urllib.parse.unquote(link) + ".md" for link in links]
 
 
+def intervalli_note(body: str) -> list[tuple[int, int, str]]:
+    """Intervalli (inizio, fine, intestazione) delle sezioni di note GU.
+
+    Una sezione parte da una riga di intestazione nota (`N O T E`,
+    `Note alle premesse`, `Note all'art…`, `Nota al titolo`, `Avvertenza`,
+    `Nota redazionale`…) e finisce al successivo titolo markdown (`## Art. …`).
+    Le righe-marcatore successive dentro lo stesso blocco aprono un nuovo
+    intervallo con la nuova intestazione da mostrare come prefisso di evidenza.
+    """
+    intervalli: list[tuple[int, int, str]] = []
+    in_nota = False
+    inizio = 0
+    intestazione = ""
+    pos = 0
+    for line in body.splitlines(keepends=True):
+        if RE_HEADING_MD.match(line):
+            if in_nota:
+                intervalli.append((inizio, pos, intestazione))
+                in_nota = False
+        elif RE_NOTA_INIZIO.match(line):
+            testo = line.strip().rstrip(":").strip()
+            basso = testo.lower()
+            nuova_intestazione = "Note redazionali"
+            if re.fullmatch(r"(?:n\s*o\s*t\s*e|note|nota)", basso):
+                nuova_intestazione = "Note redazionali"
+            elif "redazional" in basso:
+                nuova_intestazione = "Nota redazionale"
+            elif "avvertenz" in basso:
+                nuova_intestazione = "Avvertenza"
+            elif "premess" in basso or "preambolo" in basso or "premessa" in basso:
+                nuova_intestazione = "Note alle premesse"
+            elif "titolo" in basso:
+                nuova_intestazione = "Nota al titolo"
+            elif "all" in basso or "dall" in basso or "agli" in basso or "ai " in basso:
+                nuova_intestazione = "Note all'art."
+            if in_nota:
+                intervalli.append((inizio, pos, intestazione))
+            else:
+                in_nota = True
+            intestazione = nuova_intestazione
+            inizio = pos
+        pos += len(line)
+    if in_nota:
+        intervalli.append((inizio, len(body), intestazione))
+    return intervalli
+
+
+def estrai_link_con_contesto_e_nota(body: str) -> list[tuple[str, str, str | None]]:
+    """Come `estrai_link_con_contesto`, con l'intestazione nota se il link è in nota.
+
+    Returns:
+        Lista di (path_decodificato, contesto, intestazione_nota | None).
+        Il contesto di un link in nota è prefissato con l'intestazione della
+        sezione (testo reale del markdown): così `mart_lg_relazioni` riconosce
+        `in_nota` anche quando il marcatore è fuori dalla finestra ±120 char.
+    """
+    results: list[tuple[str, str, str | None]] = []
+    # Copia lunga uguale: le posizioni dei link restano quelle del body.
+    pulito = pulisci_markup(body)
+    note = intervalli_note(body)
+    idx = 0
+    for m in RE_LINK.finditer(body):
+        path_raw = m.group(1)
+        path_decoded = urllib.parse.unquote(path_raw) + ".md"
+        # Contesto: ±_CTX_MAX char attorno al match, con bound di sicurezza
+        start = max(0, m.start() - _CTX_MAX)
+        end = min(len(body), m.end() + _CTX_MAX)
+        raw_ctx = pulito[start:end]
+        contesto = re.sub(r'\s+', ' ', raw_ctx).strip()
+        while idx < len(note) and note[idx][1] <= m.start():
+            idx += 1
+        intestazione = None
+        if idx < len(note) and note[idx][0] <= m.start() < note[idx][1]:
+            intestazione = note[idx][2]
+            if intestazione:
+                contesto = f"{intestazione} — {contesto}"
+        results.append((path_decoded, contesto, intestazione))
+    return results
+
+
+def estrai_urn_note(body: str) -> tuple[dict[str, str], set[str]]:
+    """URN nudi nel markdown, separati tra sezioni di nota e testo ordinario.
+
+    Serve alla union AKN: i `<ref>` dentro le note arrivano da XML come
+    citation con `contesto` privo del marcatore di sezione. Il pairing
+    `(fonte_urn, target_urn)` col markdown strutturale permette di prefissare
+    l'evidenza anche per questi archi.
+    """
+    note = intervalli_note(body)
+    urns_nota: dict[str, str] = {}
+    urns_testo: set[str] = set()
+    for m in RE_URN_NUDO.finditer(body):
+        urn = m.group(0).rstrip(".,;:")
+        pos = m.start()
+        intestazione = next(
+            (h for a, b, h in note if a <= pos < b),
+            None,
+        )
+        if intestazione is not None:
+            urns_nota.setdefault(urn, intestazione)
+        else:
+            urns_testo.add(urn)
+    return urns_nota, urns_testo
+
+
 def estrai_link_con_contesto(body: str) -> list[tuple[str, str]]:
     """Estrae (path_decodificato, contesto) per ogni link ../ nel body.
 
@@ -238,21 +359,10 @@ def estrai_link_con_contesto(body: str) -> list[tuple[str, str]]:
         Lista di (path_decodificato, contesto) — una riga per occorrenza,
         non deduplicata (il caller fa il counting per peso).
     """
-    results: list[tuple[str, str]] = []
-    # Copia lunga uguale: le posizioni dei link restano quelle del body.
-    pulito = pulisci_markup(body)
-    # Trova tutte le posizioni dei link con RE_LINK (non-overlapping, come findall)
-    for m in RE_LINK.finditer(body):
-        path_raw = m.group(1)
-        path_decoded = urllib.parse.unquote(path_raw) + ".md"
-        # Contesto: ±_CTX_MAX char attorno al match, con bound di sicurezza
-        start = max(0, m.start() - _CTX_MAX)
-        end = min(len(body), m.end() + _CTX_MAX)
-        raw_ctx = pulito[start:end]
-        # Normalizza whitespace
-        contesto = re.sub(r'\s+', ' ', raw_ctx).strip()
-        results.append((path_decoded, contesto))
-    return results
+    return [
+        (path, contesto)
+        for path, contesto, _ in estrai_link_con_contesto_e_nota(body)
+    ]
 
 
 def risolvi_path(link_decoded: str, current_relpath: Path) -> Path | None:
@@ -1012,6 +1122,8 @@ def _archi_da_akn_relations(
     normativa: dict[str, dict],
     urn_to_fn: dict[str, str],
     atti_urn: dict[tuple[str, str, str, str], str] | None = None,
+    note_headings: dict[tuple[str, str], str] | None = None,
+    body_pairs: set[tuple[str, str]] | None = None,
 ) -> list[dict]:
     """Citation AKN (origin=ref) con la **fonte** nel corpus.
 
@@ -1021,6 +1133,11 @@ def _archi_da_akn_relations(
     citazione — 19.700 bersagli / ~180.000 citazioni sul corpus 2026-11 — e
     legal-graph non potrebbe agganciarla ai nodi (`atti_api`, stub).
     Se manca la fonte l'arco non è attribuibile e viene saltato.
+
+    `note_headings` / `body_pairs` arrivano dalla scansione markdown: per un
+    `<ref>` che sta in una sezione di note redazionali (e non compare nel
+    testo) il contesto viene prefissato con l'intestazione della sezione, così
+    `in_nota` non dipende dalla finestra ±120 char (#115).
 
     Aggiunge archi con origine='akn', peso=1. Non sovrascrive il grafo regex:
     il consumatore distingue da colonna `origine`.
@@ -1077,6 +1194,11 @@ def _archi_da_akn_relations(
         # pandas: le righe senza contesto sono NaN (float), non None/"".
         _contesto = row.get("contesto")
         contesto = _contesto.strip() if isinstance(_contesto, str) else ""
+        fonte_urn_out = (f_meta.get("urn", "") or "").strip()
+        pair = (fonte_urn_out, (bersaglio_urn or "").strip())
+        intestazione = (note_headings or {}).get(pair)
+        if intestazione and pair not in (body_pairs or set()):
+            contesto = f"{intestazione} — {contesto}" if contesto else intestazione
         archi.append(
             {
                 "fonte_filename": f_fn,
@@ -1086,7 +1208,7 @@ def _archi_da_akn_relations(
                 "fonte_tipo": f_meta.get("tipo", ""),
                 "fonte_materia": f_meta.get("materia", ""),
                 "fonte_stato": f_meta.get("stato", ""),
-                "fonte_urn": (f_meta.get("urn", "") or "").strip(),
+                "fonte_urn": fonte_urn_out,
                 "bersaglio_filename": Path(t_fn).name if is_risolto else "",
                 "bersaglio_path": t_fn or "",
                 # Identità del bersaglio: URN canonica (corpus o catalogo) se
@@ -1333,6 +1455,8 @@ def main():
     print("Estrazione link dai body...")
     archi: list[dict] = []
     n_fallback_identita = 0
+    note_headings: dict[tuple[str, str], str] = {}
+    body_pairs: set[tuple[str, str]] = set()
     for col_dir in collezioni_legislative():
         nome_collezione = col_dir.name
         for f in sorted(col_dir.glob("*.md")):
@@ -1343,18 +1467,34 @@ def main():
                 logger.warning("lettura fallita %s: %s", f, e)
                 continue
 
-            links_ctx = estrai_link_con_contesto(raw)
+            fonte_meta = normativa.get(relpath.name, {})
+            fonte_urn_file = (fonte_meta.get("urn", "") or "").strip()
+            if fonte_urn_file:
+                urn_note, urn_body = estrai_urn_note(raw)
+                for urn_n, intestazione_n in urn_note.items():
+                    note_headings.setdefault((fonte_urn_file, urn_n), intestazione_n)
+                for urn_b in urn_body:
+                    body_pairs.add((fonte_urn_file, urn_b))
+
+            links_ctx = estrai_link_con_contesto_e_nota(raw)
             if not links_ctx:
                 continue
 
-            # Conta occorrenze per link unico + raccogli il contesto
-            # (primo contesto trovato per ogni link unico, come evidence)
+            # Conta occorrenze per link unico + raccogli il contesto:
+            # se il link compare nel testo vince il contesto del testo;
+            # solo le occorrenze tutte in nota vengono marcate in_nota.
             peso_counter: dict[str, int] = {}
-            contesto_first: dict[str, str] = {}
-            for link_decoded, contesto in links_ctx:
+            contesto_body: dict[str, str] = {}
+            contesto_nota: dict[str, str] = {}
+            intestazione_nota: dict[str, str] = {}
+            for link_decoded, contesto, intestazione in links_ctx:
                 peso_counter[link_decoded] = peso_counter.get(link_decoded, 0) + 1
-                if link_decoded not in contesto_first and contesto:
-                    contesto_first[link_decoded] = contesto
+                if intestazione:
+                    if link_decoded not in contesto_nota and contesto:
+                        contesto_nota[link_decoded] = contesto
+                        intestazione_nota[link_decoded] = intestazione
+                elif link_decoded not in contesto_body and contesto:
+                    contesto_body[link_decoded] = contesto
 
             for link_decoded, peso in peso_counter.items():
                 bersaglio_path, bersaglio_fn, risolto, via_identita = _risolvi_bersaglio(
@@ -1363,12 +1503,27 @@ def main():
                 if via_identita:
                     n_fallback_identita += 1
 
-                # Metadati fonte
-                fonte_meta = normativa.get(relpath.name, {})
                 # Metadati bersaglio (solo se risolto)
                 bersaglio_meta = normativa.get(bersaglio_fn, {}) if risolto else {}
+                bersaglio_urn_link = (
+                    (bersaglio_meta.get("urn", "") or "").strip() if risolto else ""
+                )
+                if fonte_urn_file and bersaglio_urn_link:
+                    pair = (fonte_urn_file, bersaglio_urn_link)
+                    if (
+                        link_decoded in contesto_nota
+                        and link_decoded not in contesto_body
+                        and link_decoded in intestazione_nota
+                    ):
+                        note_headings.setdefault(pair, intestazione_nota[link_decoded])
+                    else:
+                        body_pairs.add(pair)
                 # Path vuoto se non risolto — il consumer non deve fare ipotesi
                 bp = bersaglio_path if risolto else ""
+                contesto_arco = (
+                    contesto_body.get(link_decoded)
+                    or contesto_nota.get(link_decoded, "")
+                )
 
                 arco = {
                     "fonte_filename": str(relpath),
@@ -1393,10 +1548,8 @@ def main():
                     "risolto": risolto,
                     "origine": "regex",
                     "rel_type": "citation",
-                    "contesto": contesto_first.get(link_decoded, ""),
-                    "clausola_lettura": clausola_di_lettura(
-                        contesto_first.get(link_decoded, "")
-                    ),
+                    "contesto": contesto_arco,
+                    "clausola_lettura": clausola_di_lettura(contesto_arco),
                 }
                 archi.append(arco)
 
@@ -1467,7 +1620,12 @@ def main():
     urn_to_fn = _load_urn_to_relpath()
     atti_urn = _load_atti_index_urn()
     print(f"  indice URN catalogo: {len(atti_urn)} chiavi")
-    archi.extend(_archi_da_akn_relations(normativa, urn_to_fn, atti_urn))
+    archi.extend(
+        _archi_da_akn_relations(
+            normativa, urn_to_fn, atti_urn,
+            note_headings=note_headings, body_pairs=body_pairs,
+        )
+    )
     archi.extend(_archi_da_abrogazioni(normativa))
     archi.extend(_archi_da_citazioni_costituzionali(normativa))
 

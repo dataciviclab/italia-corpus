@@ -66,8 +66,14 @@
   `aggiornamento` non sono più citazioni; `contesto` assente per AKN diventa
   `akn:ref:snippet-missing`; `in_nota` marca solo i marcatori di nota
   redazionale GU (`Note alle premesse`, `Note all'art`, `Nota al titolo`,
-  `Note =`, `Si riporta`, `Si vedano le note`, `Avvertenza`), non il testo
-  ordinario che contiene la parola «note».
+  `Note =`, `Si riporta`, `Si vedano le note`, `Avvertenza`, `Nota
+  redazionale`), non il testo ordinario che contiene la parola «note».
+- `grafo_riferimenti` riconosce le sezioni di nota in modo strutturale
+  (intestazione nota → prossimo titolo markdown) e prefissa l'intestazione al
+  `contesto` dei link che stanno solo in nota (anche per le citation AKN,
+  tramite il pairing con il markdown): il marcatore resta visibile anche
+  quando è più lontano della finestra ±120 caratteri (#115). Un link che
+  compare anche nel corpo non viene prefissato.
 - La guardia temporale dei consumer deve usare `fonte_anno_espressione` (anno
   dell'espressione consolidata), non `fonte_anno` di emanazione.
 - `mart_top_bersagli` limita a 200 righe (soglia >= 20 citazioni); non è
