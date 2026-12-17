@@ -32,11 +32,14 @@
 
 ## Cautele
 
-- `time_coverage` dichiara 1948-2023 ma lo snapshot contiene anche 3 leggi del
-  1947 (pre-costituzionali classificate come leggi costituzionali).
+- `time_coverage` dichiara 1947-2026, coerente con lo snapshot: include 3
+  leggi del 1947 (pre-costituzionali classificate come leggi costituzionali)
+  e 2 leggi del 2026.
 - L'estrazione segue i pattern del titolo e il fallback sul corpo: leggi con
   intestazioni diverse da `## Art. N.` (es. `## Articolo unico`) possono non
   essere classificate come modifiche costituzionali.
-- Questo dataset è la proiezione locale di `costituzione-italiana`; le proposte
-  DDL e il join con le revisioni vivono in `compose/iter-costituzionale` di
-  `costituzione-italiana`.
+- Questo dataset è il proprietario canonico dello slug
+  `revisioni_costituzionali`; il compose derivato `revisioni` di
+  `costituzione-italiana` lo legge via support external e aggiunge
+  `mart_revisioni_per_articolo`. Le proposte DDL e il join con le revisioni
+  vivono in `compose/iter-costituzionale` di `costituzione-italiana`.

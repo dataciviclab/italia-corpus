@@ -13,8 +13,8 @@ dataset:
     fonte classifica come leggi costituzionali.
   years: [2026]
   time_coverage:
-    start_year: 1948
-    end_year: 2023
+    start_year: 1947
+    end_year: 2026
 
 raw:
   output_policy: overwrite
