@@ -12,6 +12,7 @@ Uso: python -m lab_tools.grafo_riferimenti
 from __future__ import annotations
 
 import logging
+import posixpath
 import re
 import urllib.parse
 from collections import Counter, defaultdict
@@ -57,6 +58,10 @@ RE_NOTA_INIZIO = re.compile(
 )
 RE_HEADING_MD = re.compile(r"^\s*#{1,4}\s")
 RE_URN_NUDO = re.compile(r"urn:nir:[^\s\)#\">]+")
+# Destinazione di un link markdown, anche su file nella stessa cartella o URL
+# assoluto: `RE_LINK` (solo `../…md`) non basta a capire se una coppia AKN
+# compare nel corpo o solo in nota (#115).
+RE_HREF = re.compile(r"\]\(([^)]+)\)")
 
 # Soglia dell'invariante: **bersagli distinti** regex non risolti ammessi.
 # Oggi 6 (gli XML che il fetch non è riuscito a convertire); prima del churn
@@ -308,7 +313,11 @@ def intervalli_note(body: str) -> list[tuple[int, int, str]]:
     return intervalli
 
 
-def estrai_link_con_contesto_e_nota(body: str) -> list[tuple[str, str, str | None]]:
+def estrai_link_con_contesto_e_nota(
+    body: str,
+    pulito: str | None = None,
+    note: list[tuple[int, int, str]] | None = None,
+) -> list[tuple[str, str, str | None]]:
     """Come `estrai_link_con_contesto`, con l'intestazione nota se il link è in nota.
 
     Returns:
@@ -319,8 +328,10 @@ def estrai_link_con_contesto_e_nota(body: str) -> list[tuple[str, str, str | Non
     """
     results: list[tuple[str, str, str | None]] = []
     # Copia lunga uguale: le posizioni dei link restano quelle del body.
-    pulito = pulisci_markup(body)
-    note = intervalli_note(body)
+    if pulito is None:
+        pulito = pulisci_markup(body)
+    if note is None:
+        note = intervalli_note(body)
     idx = 0
     for m in RE_LINK.finditer(body):
         path_raw = m.group(1)
@@ -341,31 +352,94 @@ def estrai_link_con_contesto_e_nota(body: str) -> list[tuple[str, str, str | Non
     return results
 
 
-def estrai_urn_note(body: str) -> tuple[dict[str, str], set[str]]:
-    """URN nudi nel markdown, separati tra sezioni di nota e testo ordinario.
+def _urn_da_href(
+    href: str,
+    relpath: Path | None = None,
+    normativa: dict[str, dict] | None = None,
+) -> str | None:
+    """URN bersaglio di un href markdown (URN assoluto o link `.md` relativo)."""
+    href = urllib.parse.unquote(href.strip())
+    if "urn:nir:" in href:
+        m = RE_URN_NUDO.search(href)
+        if m:
+            return re.split(r"[~!]", m.group(0), maxsplit=1)[0].rstrip(".,;:")
+    path = href.split("#", 1)[0]
+    if path.endswith(".md") and relpath is not None and normativa:
+        target = posixpath.normpath(
+            posixpath.join(relpath.parent.as_posix(), path)
+        )
+        meta = normativa.get(posixpath.basename(target), {})
+        urn = (meta.get("urn") or "").strip()
+        if urn:
+            return urn
+    return None
+
+
+def _intestazione_nota(
+    pos: int, note: list[tuple[int, int, str]]
+) -> str | None:
+    return next((h for a, b, h in note if a <= pos < b), None)
+
+
+def estrai_urn_note(
+    body: str,
+    pulito: str | None = None,
+    note: list[tuple[int, int, str]] | None = None,
+    relpath: Path | None = None,
+    normativa: dict[str, dict] | None = None,
+) -> tuple[dict[str, str], set[str], dict[str, str]]:
+    """URN nel markdown, separati tra sezioni di nota e testo ordinario.
 
     Serve alla union AKN: i `<ref>` dentro le note arrivano da XML come
     citation con `contesto` privo del marcatore di sezione. Il pairing
     `(fonte_urn, target_urn)` col markdown strutturale permette di prefissare
     l'evidenza anche per questi archi.
+
+    Legge sia gli URN nudi sia tutti i link markdown (`RE_HREF`), inclusi i
+    link `.md` nella stessa cartella (senza `../`) e gli URL Normattiva:
+    altrimenti un corpo che linka il target con path stesso-dir risulta «solo
+    in nota» e viene scartato per errore (#115).
+
+    Returns:
+        (intestazioni_nota per URN, URN presenti nel testo,
+         contesto del primo URN nel testo per URN).
     """
-    note = intervalli_note(body)
+    if pulito is None:
+        pulito = pulisci_markup(body)
+    if note is None:
+        note = intervalli_note(body)
     urns_nota: dict[str, str] = {}
     urns_testo: set[str] = set()
-    for m in RE_URN_NUDO.finditer(body):
-        # Un URN in URL può portare frammenti (`~art17`, `!vig=`): il pairing
-        # AKN usa l'URN nudo, senza frammento.
-        urn = re.split(r"[~!]", m.group(0), maxsplit=1)[0].rstrip(".,;:")
-        pos = m.start()
-        intestazione = next(
-            (h for a, b, h in note if a <= pos < b),
-            None,
-        )
+    contesti_testo: dict[str, str] = {}
+
+    def _contesto(pos: int, end: int) -> str:
+        start = max(0, pos - _CTX_MAX)
+        stop = min(len(body), end + _CTX_MAX)
+        return re.sub(r"\s+", " ", pulito[start:stop]).strip()
+
+    def _registra(urn: str, pos: int, end: int) -> None:
+        intestazione = _intestazione_nota(pos, note)
         if intestazione is not None:
             urns_nota.setdefault(urn, intestazione)
         else:
             urns_testo.add(urn)
-    return urns_nota, urns_testo
+            contesti_testo.setdefault(urn, _contesto(pos, end))
+
+    # Prima i link markdown (contesto leggibile con la label), poi gli URN
+    # nudi: setdefault conserva il primo contesto trovato.
+    for m in RE_HREF.finditer(body):
+        urn = _urn_da_href(m.group(1), relpath, normativa)
+        if urn:
+            _registra(urn, m.start(), m.end())
+    for m in RE_URN_NUDO.finditer(body):
+        # Un URN in URL può portare frammenti (`~art17`, `!vig=`): il pairing
+        # AKN usa l'URN nudo, senza frammento.
+        urn = re.split(r"[~!]", m.group(0), maxsplit=1)[0].rstrip(".,;:")
+        _registra(urn, m.start(), m.end())
+    # Una coppia presente nel corpo non è «solo in nota»: il corpo vince.
+    for urn in urns_testo:
+        urns_nota.pop(urn, None)
+    return urns_nota, urns_testo, contesti_testo
 
 
 def estrai_link_con_contesto(body: str) -> list[tuple[str, str]]:
@@ -1146,6 +1220,7 @@ def _archi_da_akn_relations(
     atti_urn: dict[tuple[str, str, str, str], str] | None = None,
     note_headings: dict[tuple[str, str], str] | None = None,
     body_pairs: set[tuple[str, str]] | None = None,
+    body_contexts: dict[tuple[str, str], str] | None = None,
 ) -> list[dict]:
     """Citation AKN (origin=ref) con la **fonte** nel corpus.
 
@@ -1218,9 +1293,15 @@ def _archi_da_akn_relations(
         contesto = _contesto.strip() if isinstance(_contesto, str) else ""
         fonte_urn_out = (f_meta.get("urn", "") or "").strip()
         pair = (fonte_urn_out, (bersaglio_urn or "").strip())
-        intestazione = (note_headings or {}).get(pair)
-        if intestazione and pair not in (body_pairs or set()):
-            contesto = f"{intestazione} — {contesto}" if contesto else intestazione
+        if pair in (body_contexts or {}):
+            # Coppia presente nel corpo (anche via link stesso-dir o URL):
+            # l'evidenza deve mostrare il testo, non un ref di nota dello
+            # stesso target (#115).
+            contesto = body_contexts[pair]
+        else:
+            intestazione = (note_headings or {}).get(pair)
+            if intestazione and pair not in (body_pairs or set()):
+                contesto = f"{intestazione} — {contesto}" if contesto else intestazione
         archi.append(
             {
                 "fonte_filename": f_fn,
@@ -1479,6 +1560,7 @@ def main():
     n_fallback_identita = 0
     note_headings: dict[tuple[str, str], str] = {}
     body_pairs: set[tuple[str, str]] = set()
+    body_contexts: dict[tuple[str, str], str] = {}
     for col_dir in collezioni_legislative():
         nome_collezione = col_dir.name
         for f in sorted(col_dir.glob("*.md")):
@@ -1489,16 +1571,24 @@ def main():
                 logger.warning("lettura fallita %s: %s", f, e)
                 continue
 
+            pulito = pulisci_markup(raw)
+            note = intervalli_note(raw)
             fonte_meta = normativa.get(relpath.name, {})
             fonte_urn_file = (fonte_meta.get("urn", "") or "").strip()
             if fonte_urn_file:
-                urn_note, urn_body = estrai_urn_note(raw)
+                urn_note, urn_body, urn_body_ctx = estrai_urn_note(
+                    raw, pulito=pulito, note=note,
+                    relpath=relpath, normativa=normativa,
+                )
                 for urn_n, intestazione_n in urn_note.items():
                     note_headings.setdefault((fonte_urn_file, urn_n), intestazione_n)
                 for urn_b in urn_body:
-                    body_pairs.add((fonte_urn_file, urn_b))
+                    pair = (fonte_urn_file, urn_b)
+                    body_pairs.add(pair)
+                    if urn_b in urn_body_ctx:
+                        body_contexts.setdefault(pair, urn_body_ctx[urn_b])
 
-            links_ctx = estrai_link_con_contesto_e_nota(raw)
+            links_ctx = estrai_link_con_contesto_e_nota(raw, pulito=pulito, note=note)
             if not links_ctx:
                 continue
 
@@ -1540,6 +1630,10 @@ def main():
                         note_headings.setdefault(pair, intestazione_nota[link_decoded])
                     else:
                         body_pairs.add(pair)
+                        if contesto_body.get(link_decoded):
+                            body_contexts.setdefault(
+                                pair, contesto_body[link_decoded]
+                            )
                 # Path vuoto se non risolto — il consumer non deve fare ipotesi
                 bp = bersaglio_path if risolto else ""
                 contesto_arco = (
@@ -1646,6 +1740,7 @@ def main():
         _archi_da_akn_relations(
             normativa, urn_to_fn, atti_urn,
             note_headings=note_headings, body_pairs=body_pairs,
+            body_contexts=body_contexts,
         )
     )
     archi.extend(_archi_da_abrogazioni(normativa))

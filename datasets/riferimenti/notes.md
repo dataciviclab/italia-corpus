@@ -73,7 +73,9 @@
   `contesto` dei link che stanno solo in nota (anche per le citation AKN,
   tramite il pairing con il markdown): il marcatore resta visibile anche
   quando è più lontano della finestra ±120 caratteri (#115). Un link che
-  compare anche nel corpo non viene prefissato.
+  compare anche nel corpo non viene prefissato: il pairing AKN considera tutti
+  i link markdown (inclusi `.md` nella stessa cartella e URL Normattiva), non
+  solo `../`, e a parità usa il contesto del corpo.
 - La guardia temporale dei consumer deve usare `fonte_anno_espressione` (anno
   dell'espressione consolidata), non `fonte_anno` di emanazione.
 - `mart_top_bersagli` limita a 200 righe (soglia >= 20 citazioni); non è
