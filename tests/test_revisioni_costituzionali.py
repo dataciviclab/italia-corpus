@@ -147,6 +147,7 @@ def test_config_revisioni_dichiara_mart():
         )
     )
     assert cfg["dataset"]["name"] == "revisioni_costituzionali"
+    assert cfg["dataset"]["time_coverage"] == {"start_year": 1947, "end_year": 2026}
     tables = [t["name"] for t in cfg["mart"]["tables"]]
     assert tables == ["mart_revisioni_costituzionali"]
     rule = cfg["mart"]["validate"]["table_rules"]["mart_revisioni_costituzionali"]
