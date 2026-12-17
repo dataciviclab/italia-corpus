@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repo": "italia-corpus",
   "source_repo": "dataciviclab/italia-corpus",
-  "updated_at": "2026-12-16",
+  "updated_at": "2026-12-17",
   "gcs": {
     "clean": "year",
     "prefix": "italia-corpus/"
@@ -114,7 +114,7 @@
         "akn_act_meta__mart_modifiche_anno"
       ],
       "last_run": {
-        "at": "2026-12-16T22:10:53.688194+00:00",
+        "at": "2026-12-17T11:00:00.833493+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -195,7 +195,7 @@
         "akn_relations__mart_modifiche_tipizzate"
       ],
       "last_run": {
-        "at": "2026-12-16T22:10:54.541745+00:00",
+        "at": "2026-12-17T11:00:01.765575+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -308,7 +308,7 @@
         "atti_api__mart_atti_api_materia"
       ],
       "last_run": {
-        "at": "2026-12-16T22:10:57.077322+00:00",
+        "at": "2026-12-17T11:00:04.514771+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -442,7 +442,7 @@
         "atti_index__mart_lg_catalogo"
       ],
       "last_run": {
-        "at": "2026-12-16T22:10:57.786230+00:00",
+        "at": "2026-12-17T11:00:05.304200+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -586,7 +586,7 @@
         "direttive_ue__mart_lg_direttive"
       ],
       "last_run": {
-        "at": "2026-12-16T22:11:00.126821+00:00",
+        "at": "2026-12-17T11:00:07.855879+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -830,7 +830,7 @@
         "normativa__mart_lg_atti"
       ],
       "last_run": {
-        "at": "2026-12-16T22:11:00.942244+00:00",
+        "at": "2026-12-17T11:00:08.752374+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -895,7 +895,7 @@
         "revisioni_costituzionali__mart_revisioni_costituzionali"
       ],
       "last_run": {
-        "at": "2026-12-16T22:11:02.148014+00:00",
+        "at": "2026-12-17T11:00:10.025014+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -917,7 +917,7 @@
         "end": 2026
       },
       "partitions": {
-        "2026": 401132
+        "2026": 401126
       },
       "columns": [
         {
@@ -1067,7 +1067,7 @@
         "riferimenti__mart_lg_relazioni"
       ],
       "last_run": {
-        "at": "2026-12-16T22:11:02.886821+00:00",
+        "at": "2026-12-17T11:00:10.823563+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -1112,7 +1112,7 @@
         "testi__mart_testi_per_anno"
       ],
       "last_run": {
-        "at": "2026-12-16T22:13:53.497752+00:00",
+        "at": "2026-12-17T11:03:26.056323+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
