@@ -13,7 +13,7 @@
 
 ## Struttura
 
-- Clean: 400.436 righe, 27 colonne (partizione 2026; copertura 1874-2026).
+- Clean: 400.432 righe, 27 colonne (partizione 2026; copertura 1874-2026).
 - Mart: 8 tabelle — `mart_riferimenti_urn` (288.848), `mart_debt_legale` (4),
   `mart_citazioni_per_origine` (2), `mart_top_bersagli` (200),
   `mart_citazioni_costituzionali` (10.076), `mart_frontiera` (6),
@@ -66,8 +66,14 @@
   `aggiornamento` non sono più citazioni; `contesto` assente per AKN diventa
   `akn:ref:snippet-missing`; `in_nota` marca solo i marcatori di nota
   redazionale GU (`Note alle premesse`, `Note all'art`, `Nota al titolo`,
-  `Note =`, `Si riporta`, `Si vedano le note`, `Avvertenza`), non il testo
-  ordinario che contiene la parola «note».
+  `Note =`, `Si riporta`, `Si vedano le note`, `Avvertenza`, `Nota
+  redazionale`), non il testo ordinario che contiene la parola «note».
+- `grafo_riferimenti` riconosce le sezioni di nota in modo strutturale
+  (intestazione nota → prossimo titolo markdown) e prefissa l'intestazione al
+  `contesto` dei link che stanno solo in nota (anche per le citation AKN,
+  tramite il pairing con il markdown): il marcatore resta visibile anche
+  quando è più lontano della finestra ±120 caratteri (#115). Un link che
+  compare anche nel corpo non viene prefissato.
 - La guardia temporale dei consumer deve usare `fonte_anno_espressione` (anno
   dell'espressione consolidata), non `fonte_anno` di emanazione.
 - `mart_top_bersagli` limita a 200 righe (soglia >= 20 citazioni); non è

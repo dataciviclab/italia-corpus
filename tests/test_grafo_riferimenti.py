@@ -24,6 +24,9 @@ from lab_tools.grafo_riferimenti import (
     estrai_deleghe_preambolo,
     estrai_link,
     estrai_link_con_contesto,
+    estrai_link_con_contesto_e_nota,
+    estrai_urn_note,
+    intervalli_note,
     preambolo,
     risolvi_celex,
     risolvi_path,
@@ -367,6 +370,31 @@ class TestContestoAkn:
         }
         archi = g._archi_da_akn_relations({}, mappa)
         assert archi[0]["clausola_lettura"] is True
+
+    def test_ref_akn_in_nota_prefissato_da_mappa_markdown(self, tmp_path, monkeypatch):
+        from lab_tools import grafo_riferimenti as g
+
+        self._parquet(tmp_path, "nel rispetto dei principi posti dal decreto legislativo 3 febbraio 1993, n. 29")
+        monkeypatch.setattr(g, "OUTDIR", tmp_path)
+        mappa = {
+            "urn:nir:stato:legge:2020-01-01;1": "Leggi/2020.md",
+            "urn:nir:stato:legge:2019-01-01;2": "Leggi/2019.md",
+        }
+        pair = ("urn:nir:stato:legge:2020-01-01;1", "urn:nir:stato:legge:2019-01-01;2")
+        normativa = {
+            "2020.md": {"urn": pair[0]},
+            "2019.md": {"urn": pair[1]},
+        }
+        archi = g._archi_da_akn_relations(
+            normativa, mappa, None,
+            note_headings={pair: "Note alle premesse"}, body_pairs=set(),
+        )
+        assert archi[0]["contesto"].startswith("Note alle premesse — ")
+        archi_corpo = g._archi_da_akn_relations(
+            normativa, mappa, None,
+            note_headings={pair: "Note alle premesse"}, body_pairs={pair},
+        )
+        assert "Note alle premesse" not in archi_corpo[0]["contesto"]
 
 
 class TestCitationFuoriCorpus:
@@ -713,6 +741,101 @@ class TestContestoMarkdown:
         assert len(pulito) == len(body)
         assert pulito.count("\n") == body.count("\n")
         assert ".md" not in pulito and "](" not in pulito
+
+
+class TestNoteRedazionali:
+    """#115: il marcatore di nota può stare molto prima del link."""
+
+    def _body(self):
+        return (
+            "## Art. 1. — Modifiche\n\n"
+            "Testo con [norma in corpo](../Leggi/2000.md).\n\n"
+            "N O T E\n"
+            "Avvertenza\n"
+            "Note alle premesse\n"
+            "- Si riporta l'articolo 17 della legge 23 agosto 1988, n. 400, recante «"
+            + "x" * 400
+            + "».\n"
+            "4-bis. Nel rispetto dei principi posti dal "
+            "[decreto legislativo 3 febbraio 1993, n. 29](../Leggi/1993.md).\n\n"
+            "## Art. 2. — Modifiche\n\n"
+            "Testo con [norma successiva](../Leggi/2001.md).\n"
+        )
+
+    def test_intervalli_note(self):
+        body = self._body()
+        pos = body.index("[decreto legislativo 3 febbraio 1993")
+        ranges = [r for r in intervalli_note(body) if r[0] <= pos < r[1]]
+        assert len(ranges) == 1
+        a, b, heading = ranges[0]
+        assert heading == "Note alle premesse"
+        assert "decreto legislativo 3 febbraio 1993" in body[a:b]
+        assert "norma successiva" not in body[a:b]
+
+    def test_link_in_nota_prefissato(self):
+        out = estrai_link_con_contesto_e_nota(self._body())
+        assert len(out) == 3
+        note = [r for r in out if r[2]]
+        assert len(note) == 1
+        assert note[0][0].endswith("1993.md")
+        assert note[0][1].startswith("Note alle premesse — ")
+        # Il link in corpo e quello dopo la nota non sono marcati.
+        assert len([r for r in out if r[2] is None]) == 2
+
+    def test_stesso_link_corpo_e_nota_non_e_solo_nota(self):
+        body = (
+            "## Art. 1.\n"
+            "Vedi [norma](../Leggi/1993.md).\n"
+            "Note all'art. 1:\n"
+            "- Si riporta: [norma](../Leggi/1993.md).\n"
+        )
+        out = estrai_link_con_contesto_e_nota(body)
+        assert len(out) == 2
+        assert out[0][2] is None and out[1][2] == "Note all'art."
+
+    @pytest.mark.parametrize(
+        ("header", "atteso"),
+        [
+            ("Note art. 4:", "Note all'art."),
+            ("Note dell'art. 16:", "Note all'art."),
+            ("Nota dell'art. 6:", "Note all'art."),
+            ("Nota l'art. 54:", "Note all'art."),
+            ("Note aIle premesse:", "Note alle premesse"),
+            ("nota al titolo.", "Nota al titolo"),
+            ("avvertenza:", "Avvertenza"),
+            ("Note", "Note redazionali"),
+            ("Nota:", "Note redazionali"),
+            ("Nota redazionale", "Nota redazionale"),
+        ],
+    )
+    def test_varianti_intestazione(self, header, atteso):
+        body = f"## Art. 1.\nTesto.\n{header}\n- [norma](../Leggi/x.md)\n"
+        [(_, contesto, intestazione)] = estrai_link_con_contesto_e_nota(body)
+        assert intestazione == atteso
+        assert contesto.startswith(atteso)
+
+    def test_avvertenze_ordinarie_non_sono_nota(self):
+        body = (
+            "## Art. 1.\n"
+            "avvertenze per specifici gruppi a rischio;\n"
+            "Vedi [norma](../Leggi/x.md).\n"
+        )
+        [(_, contesto, intestazione)] = estrai_link_con_contesto_e_nota(body)
+        assert intestazione is None
+        assert not contesto.startswith(("Avvertenza", "Note"))
+
+    def test_urn_note_separati(self):
+        body = (
+            "## Art. 1.\n"
+            "Visto https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1990;1.\n"
+            "Note all'art. 1:\n"
+            "- Si riporta https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1991;2.\n"
+            "  e https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1992;3!vig=2020~art17.\n"
+        )
+        note, testo = estrai_urn_note(body)
+        assert note.get("urn:nir:stato:legge:1991;2") == "Note all'art."
+        assert note.get("urn:nir:stato:legge:1992;3") == "Note all'art."
+        assert "urn:nir:stato:legge:1990;1" in testo
 
 
 class TestDominioUrn:
