@@ -69,7 +69,9 @@ fetch-raws:
 	done
 
 # Batch selettivo: il reusable scrive batch.txt con i dataset.yml cambiati.
-# Scarica dal raw layer SOLO il raw del dataset toccato (non 50 MB).
+# Scarica dal raw layer SOLO il raw del dataset toccato (non 50 MB), più i raw
+# delle sue `support` (es. riferimenti → akn_relations, normativa → atti_api):
+# senza quelli il clean/mart fallisce con «Local file not found».
 run-batch:
 	@test -s batch.txt || { echo "batch.txt mancante o vuoto"; exit 1; }
 	@raws=""; for f in $$(cat batch.txt); do \
@@ -79,8 +81,8 @@ run-batch:
 			*atti-api*) raws="$$raws atti_api" ;; \
 			*atti-index*) raws="$$raws atti_index" ;; \
 			*direttive-ue*) raws="$$raws direttive_ue" ;; \
-			*normativa*) raws="$$raws normativa" ;; \
-			*riferimenti*) raws="$$raws riferimenti" ;; \
+			*normativa*) raws="$$raws normativa atti_api" ;; \
+			*riferimenti*) raws="$$raws riferimenti akn_relations" ;; \
 		esac; \
 	done; \
 	$(MAKE) fetch-raws RAWS="$$raws"; \
