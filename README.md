@@ -17,7 +17,7 @@ Serve a rispondere a domande sulla legislazione con dati aperti e verificabili, 
 | **Materie** | 25 categorie tematiche (fisco, ambiente, lavoro, giustizia, …) |
 | **Collezioni** | 20 collezioni ufficiali (decreti-legge e conversioni, decreti legislativi, codici, testi unici, DPCM, …) |
 | **Copertura del catalogo** | **20.790 atti su 205.117** del catalogo Normattiva (10,1%) — denominatore da `atti_index`, non stimato |
-| **Aggiornamento** | settimanale, il lunedì |
+| **Aggiornamento** | settimanale, la domenica |
 
 ## Domande a cui risponde
 
